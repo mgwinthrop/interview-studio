@@ -1,6 +1,15 @@
 # FQ-52 - Gate 4: slices
 
-Four slices, in strict order: S0 → S1 → S2 → S3. Each is a separate GitHub issue, a
+> Amended 2026-11-28 (owner). S1 is split into S1a and S1b. S0 came in at 383 changed
+> lines against an estimate of about 150, because tests count toward the 400-line limit.
+> On the same ratio the single S1 would have crossed it. The split also confines the
+> load-bearing edit (`persistence.ts`) to S1b, so S1a can run unattended.
+>
+> One placement change from `03-design.md` follows from the split: `StoredDeliverySummary`
+> lives in `apps/backend/src/types.ts` rather than `persistence.ts`, so S1a can use it
+> without touching a load-bearing file. Its shape is unchanged.
+
+Five slices, in strict order: S0 → S1a → S1b → S2 → S3. Each is a separate GitHub issue, a
 sub-issue of #52.
 
 **Why four, not the three previewed at gate 3:**
@@ -50,24 +59,43 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
     gates are GREEN.
 - **Gate level:** full. **Load-bearing:** false. **Confidence:** high.
 
-### S1 - Real numbers from stored reports (load-bearing)
+### S1a - Trend calculations (pure, not load-bearing)
 - **Files:**
-  - Backend: modified `apps/backend/src/persistence.ts` (adds
-    `listDeliverySummariesFromDb`, **load-bearing**) and `apps/backend/src/deliveryTrend.ts`
-    (adds `median`, `fillersPer100Words`, `sessionPoint`; the router uses them).
-  - Backend tests: new `apps/backend/src/__tests__/deliveryTrend.test.ts` and
-    `apps/backend/src/__tests__/server.deliveryTrendData.test.ts`.
-  - Docs: modified `docs/reports.md` (the route, which sessions count, the median rule, the
-    filler rate).
-- **Estimate:** about 300 lines, most of them tests.
+  - Backend: modified `apps/backend/src/types.ts` (adds the `StoredDeliverySummary` input
+    type) and `apps/backend/src/deliveryTrend.ts` (adds `TrendPoint`, `median`,
+    `fillersPer100Words`, `sessionPoint`). The router is unchanged and still returns no
+    sessions.
+  - Backend test: new `apps/backend/src/__tests__/deliveryTrend.test.ts`.
+- **Estimate:** about 200 lines, most of them tests.
 - **Depends on:** S0.
-- **done_when:** gate 3 tests 1-10 pass, specifically:
-  - `median`: odd and even counts, nulls skipped, all nulls gives null.
+- **done_when:** gate 3 tests 1-4 pass, specifically:
+  - `median`: odd and even counts (mean of the two middle values, rounded to the given
+    decimals), nulls skipped, all nulls gives null.
   - **Gap equality.** `median(gaps, 0)` equals `summarizeDelivery(...).medianResponseGapMs`
-    over 20 generated sets.
+    over 20 generated sets. It calls the real `summarizeDelivery`.
   - `fillersPer100Words`: 3 in 120 gives 2.5, null count gives null, 0 words gives null,
     0 in 100 gives 0.
-  - `sessionPoint`: the four medians, with fillers only when `showFillers` is true.
+  - `sessionPoint`: the four medians (pace 1 decimal, pause 2, gap and words 0), with the
+    filler rate only when `showFillers` is true.
+  - No database access in this slice. `persistence.ts`, `delivery/**`, `auth.ts` and
+    `providers/**` are not edited.
+  - **Scope.** No existing test file is modified, and full gates are GREEN.
+- **Gate level:** full. **Load-bearing:** false. **Confidence:** high.
+
+### S1b - Real numbers from stored reports (load-bearing)
+- **Files:**
+  - Backend: modified `apps/backend/src/persistence.ts` (adds
+    `listDeliverySummariesFromDb`, returning `StoredDeliverySummary[]` from `types.ts`;
+    **load-bearing**), `apps/backend/src/deliveryTrend.ts` (the router reads the summaries
+    and maps them with `sessionPoint`) and `apps/backend/src/app.ts` (passes `persist` to
+    the router).
+  - Backend test: new `apps/backend/src/__tests__/server.deliveryTrendData.test.ts`.
+  - Docs: modified `docs/reports.md` (the route, which sessions count, the median rule, the
+    filler rate).
+- **Estimate:** about 300 lines, most of them the route test. If the first pass crosses
+  400, trim the tests (S0 precedent) before asking for an exception.
+- **Depends on:** S1a.
+- **done_when:** gate 3 tests 5-10 pass, specifically:
   - **The route over seeded reports.** It proves:
     - points come oldest first, each equal to the median of that report's `perTurn` values
     - fillers equal `fillerCount / totalWords * 100`
@@ -81,6 +109,7 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
   - `persistence.ts`: the only change is the added function. `git diff` shows no edit to any
     existing function, and existing persistence tests pass unchanged.
   - `delivery/**`, `auth.ts` and `providers/**` are not edited.
+  - S0's `server.deliveryTrend.test.ts` and S1a's `deliveryTrend.test.ts` pass unchanged.
   - **Scope.** No existing test file is modified, and **deep** gates are GREEN.
 - **Gate level:** deep. **Load-bearing:** true. **Run mode:** an interactive session with
   your read of the diff, never an unattended run (charter §2). **Confidence:** medium.
@@ -97,7 +126,7 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
     `tests/unit/sparklineLayout.test.ts`, `tests/unit/deliveryFormat.test.ts` and
     `e2e/progress-cards.spec.ts`.
 - **Estimate:** about 300 lines.
-- **Depends on:** S1.
+- **Depends on:** S1b.
 - **done_when:** gate 3 tests 11-13 and 15-17 pass, specifically:
   - `filterOptions`: all first, newest name, null-name ids folded into one "Earlier
     interview" option. `pointsFor` narrows, including for the folded option.
@@ -154,8 +183,9 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
 | Slice | Issue | Labels | Handoff |
 |---|---|---|---|
 | S0 | new sub-issue of #52 | `factory:ready-to-implement`, `kind:enabling` | `done_when` as above, `load_bearing: false`, `gate_level: full`, `confidence: high` |
-| S1 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S0 merging), `kind:enabling` | `load_bearing: true`, `gate_level: deep`, `confidence: medium`, interactive only |
-| S2 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S1), `kind:enabling` | `gate_level: full`, `confidence: medium` |
+| S1a | new sub-issue of #52 (added 2026-11-28) | `factory:ready-to-implement` (S0 merged in #185), `kind:enabling` | `load_bearing: false`, `gate_level: full`, `confidence: high` |
+| S1b | #181, retitled | `factory:wait-to-implement` (blocked on S1a), `kind:enabling` | `load_bearing: true`, `gate_level: deep`, `confidence: medium`, interactive only |
+| S2 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S1b), `kind:enabling` | `gate_level: full`, `confidence: medium` |
 | S3 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S2), `kind:user-facing` | `gate_level: full`, `confidence: medium-high` |
 | #52 | existing | `factory:ready-to-spec` replaced by `factory:wait-to-implement` (blocked on S0-S3). It is closed when S3 merges | none |
 

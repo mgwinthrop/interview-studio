@@ -144,7 +144,7 @@ Snapshot from triage run `2026-11-14T163251Z-triage-run`, which re-triaged #40, 
 - disposition: wait-to-implement
 - source: https://github.com/mgwinthrop/interview-studio/issues/52
 - last_triaged: 2026-11-27
-- blocked_on: slices #180, #181, #182, #183 (closed when #183 merges)
+- blocked_on: slices #187, #181, #182, #183 (#180 merged in PR #185; closed when #183 merges)
 - load_bearing: true (S1 only: persistence.ts)
 - gate_level: per slice
 - done_when: all four slices merged
@@ -475,7 +475,7 @@ Slices added by spec run `2026-11-19T213000Z-spec-50` (FQ-50, owner-approved at 
 Slices added by spec run `2026-11-27T083620Z-spec-52` (FQ-52, owner-approved at all four gates). Each issue's `factory-handoff:v1` comment carries the full `done_when` and `files_expected`; plan in `docs/factory/specs/FQ-52/04-slices.md`. S0-S2 are `kind:enabling` (nothing links to `/progress` until S3); S3 is `kind:user-facing`.
 
 ## FQ-180: FQ-52 S0 - Delivery trend route and /progress page skeleton, unlinked (tracer)
-- disposition: ready-to-implement
+- disposition: done (merged in PR #185)
 - source: https://github.com/mgwinthrop/interview-studio/issues/180
 - last_triaged: 2026-11-27
 - load_bearing: false
@@ -483,14 +483,24 @@ Slices added by spec run `2026-11-27T083620Z-spec-52` (FQ-52, owner-approved at 
 - done_when: see the issue's factory-handoff:v1 comment (spec §S0)
 - confidence: high
 
-## FQ-181: FQ-52 S1 - Delivery trend numbers from stored reports (load-bearing)
+## FQ-187: FQ-52 S1a - Delivery trend calculations (median, filler rate, session point)
+- disposition: ready-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/187
+- last_triaged: 2026-11-28
+- load_bearing: false
+- gate_level: full
+- done_when: see the issue's factory-handoff:v1 comment (spec §S1a)
+- confidence: high
+- notes: Added by the owner's S1 split on 2026-11-28. Pure functions, no database access.
+
+## FQ-181: FQ-52 S1b - Delivery trend numbers from stored reports (load-bearing)
 - disposition: wait-to-implement
 - source: https://github.com/mgwinthrop/interview-studio/issues/181
-- last_triaged: 2026-11-27
-- blocked_on: #180
+- last_triaged: 2026-11-28
+- blocked_on: #187
 - load_bearing: true
 - gate_level: deep
-- done_when: see the issue's factory-handoff:v1 comment (spec §S1)
+- done_when: see the issue's factory-handoff:v1 comment (spec §S1b)
 - confidence: medium
 - notes: Interactive only, with a human read of the diff (charter §2).
 
