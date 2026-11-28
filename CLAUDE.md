@@ -110,6 +110,14 @@ with these habits. Never reword a command to slip past the check.
   or pipe it to the next command.
 - Give commands that name a protected path (`git add`, `git diff`, `git show`) their own
   shell call. Don't chain them with `sed`, `tee`, `rm`, `mv`, `cp` or a redirect.
+- Run the gates as `./.claude/scripts/gates.sh <level>`, never redirected to a file
+  (`> file`, `>> file`) or through `tee`. The command names `.claude/`, so the hook blocks
+  any write next to it.
+  - For a long `full` or `deep` run, use your shell tool's background mode and read its
+    captured output, which ends with the `FACTORY_GATES:` line.
+  - `2>&1 | tail -n 30` is fine: it writes no file.
+  - Don't add a log option to `gates.sh`. It is deny-listed for editing in
+    `.claude/settings.json`.
 
 Shell-parsing exceptions in the hook were tried and rejected on 2026-11-17: two
 independent verifications found commands the old hook blocked that got through. Keep the
