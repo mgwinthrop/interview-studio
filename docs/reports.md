@@ -2,7 +2,7 @@
 
 After a conversation ends, Interview Studio writes a reflective report. It has no scores, ratings or grades.
 
-**On this page:** [What's in a report](#whats-in-a-report) · [How a report is made](#how-a-report-is-made) · [Delivery numbers](#delivery-numbers) · [The reading check](#the-reading-check) · [Filler words](#filler-words) · [Failed reports](#failed-reports) · [For contributors](#for-contributors)
+**On this page:** [What's in a report](#whats-in-a-report) · [How a report is made](#how-a-report-is-made) · [Delivery numbers](#delivery-numbers) · [Delivery across sessions](#delivery-across-sessions) · [The reading check](#the-reading-check) · [Filler words](#filler-words) · [Failed reports](#failed-reports) · [For contributors](#for-contributors)
 
 ## What's in a report
 
@@ -55,6 +55,15 @@ Computed per spoken turn by `apps/backend/src/delivery/metrics.ts`. A value is `
 Only these numbers are stored for a turn, in `ConversationTurn.metricsJson`. No audio and no word list is kept. Typed turns have no delivery numbers.
 
 For the whole session, `summarizeDelivery` adds up words, speaking time and pauses and takes the longest pause. Average pace is total words over total time, not the average of per-turn paces. The response gap is the median across turns.
+
+## Delivery across sessions
+
+`GET /api/delivery/trend` returns `{ showFillers, sessions }`, one point per session, oldest first. It sits behind the same auth and owner scope as `/api/sessions`. It reads each report's stored delivery summary and never recomputes from the turns, so a point always matches the report it came from.
+
+- **Which sessions count.** Your `complete` sessions whose report is format 2 and has a delivery section. Failed, abandoned and active sessions, format 1 reports, and reports without delivery numbers (delivery feedback off, or no spoken answers) are left out.
+- **The median rule.** Each number is the median of that report's per-answer figures: pace, response gap, longest pause and answer length. Answers without a figure are skipped, never counted as zero, and a number with no figures is `null`. For an even count it is the mean of the two middle values, rounded like the source: pace to 1 decimal, pause to 2, gap and words to whole numbers. The gap therefore equals the report's own median response gap. Pace and longest pause differ from the report's headline figures, which are a time-weighted average and a maximum.
+- **The filler rate.** Only when `REPORT_FILLER_COUNTS` is on (`showFillers`), each point has `fillersPer100Words`: the report's filler count over its total words, times 100, to 1 decimal. It is `null` when that report hid fillers, so turning the switch on later never shows 0 for old sessions.
+- **Only numbers.** A point holds the session and interviewer ids, the interviewer's name, the start time and the numbers. No transcript, report text or interviewer snapshot leaves the server. A stored number that is not a finite number of 0 or more becomes `null`, and a session whose summary is unreadable is left out.
 
 ## The reading check
 

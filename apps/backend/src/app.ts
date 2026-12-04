@@ -184,7 +184,7 @@ export function createApp(deps: AppDeps): App {
   app.use("/api/settings", createSettingsRouter({ service: settings, ownerOf }));
 
   // FQ-52: delivery numbers across sessions for the Progress page.
-  app.use(createDeliveryTrendRouter({ config }));
+  app.use(createDeliveryTrendRouter({ config, persist }));
 
   // Transcript, report, regenerate, delete and the session list (absolute paths).
   app.use(createSessionRouter({ config, llm: providers.llm, persist, settings }));
