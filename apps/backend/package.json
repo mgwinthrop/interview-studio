@@ -37,7 +37,9 @@
   "description": "Interview Studio backend: voice conversations with an AI interviewer",
   "overrides": {
     "qs": "^6.17.1",
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "effect": "^3.22.1",
+    "deepmerge-ts": "^8.0.2"
   },
   "engines": {
     "node": ">=22.12.0"
