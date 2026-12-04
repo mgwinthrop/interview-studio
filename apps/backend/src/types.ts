@@ -65,3 +65,26 @@ export interface ReportV2 {
 export type AnyReport = ReportV1 | ReportV2;
 
 export type SessionStatus = "active" | "complete" | "abandoned" | "failed";
+
+/**
+ * One session's stored delivery summary, as the Progress trend reads it (FQ-52). Numbers are
+ * as stored in the report; `null` means unknown, never zero. `fillerCount` is null when that
+ * report hid fillers.
+ */
+export interface StoredDeliverySummary {
+  sessionId: string;
+  startedAt: Date;
+  interviewerId: string;
+  interviewerName: string | null;
+  /** An integer >= 1. */
+  turnsMeasured: number;
+  totalWords: number | null;
+  fillerCount: number | null;
+  /** At least one entry. */
+  perTurn: {
+    wordCount: number | null;
+    wordsPerMinute: number | null;
+    longestPauseSec: number | null;
+    responseGapMs: number | null;
+  }[];
+}
