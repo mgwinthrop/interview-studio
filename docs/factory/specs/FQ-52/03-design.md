@@ -41,7 +41,7 @@ No existing test file is modified. Load-bearing paths that are only read: `deliv
 ## Contracts (no implementations)
 
 ```ts
-// backend: persistence.ts
+// backend: types.ts (moved from persistence.ts by the S1 split, 2026-11-28; 04-slices.md)
 export interface StoredDeliverySummary {
   sessionId: string;
   startedAt: Date;
@@ -64,6 +64,7 @@ export interface StoredDeliverySummary {
  * not a positive integer or perTurn is empty. Returns no strings except the session id and
  * interviewer id and name. Never throws on bad JSON and never logs report text.
  */
+// backend: persistence.ts
 export async function listDeliverySummariesFromDb(ownerId: string): Promise<StoredDeliverySummary[]>;
 
 // backend: deliveryTrend.ts

@@ -66,8 +66,15 @@ report "could-not-determine", never "yes".
 For a Playwright spec (anything under `apps/frontend/e2e/`), a tree that does not compile
 also makes the spec fail, which would read as proof. So:
 
-- Pass `--precheck 'npm --prefix apps/frontend run build'`, so a base that does not build
-  is reported as `MISCONFIGURED reason=precheck-failed-without-fix` instead of PROVEN.
+- Pass `--precheck 'rm -rf apps/frontend/.next apps/frontend/.next-e2e && npm --prefix apps/frontend run build'`,
+  so a base that does not build is reported as `MISCONFIGURED reason=precheck-failed-without-fix`
+  instead of PROVEN.
+  - The clean must be part of the precheck, so it runs before each side's build. A change
+    that adds a route leaves generated route types in those git-ignored directories after
+    the with-fix build. Those types still name the new page and break the without-fix build.
+  - Clearing the directories once before the script does not help. A
+    `precheck-failed-without-fix` with a missing new page in the `tsc` output is this
+    problem, not a broken base.
 - Pass only the spec as `--test-path`. New unit tests and the new modules they import are
   then reverted together and the base still builds. Prove a unit test in its own run.
 - Use `npx --prefix apps/frontend playwright test -c apps/frontend/playwright.config.ts

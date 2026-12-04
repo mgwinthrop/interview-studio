@@ -12,7 +12,12 @@
 # --precheck is a shell command (run with bash -c) that must succeed on both sides before the
 # test result counts. Use it whenever the test can fail for reasons other than its assertions,
 # for example a Playwright spec, whose web server build fails if the reverted tree does not
-# compile: --precheck 'npm --prefix apps/frontend run build'.
+# compile:
+#   --precheck 'rm -rf apps/frontend/.next apps/frontend/.next-e2e && npm --prefix apps/frontend run build'
+# Clear the git-ignored build output inside the precheck, so it runs before each side's
+# build. When the change adds a route, the with-fix build leaves generated route types there
+# that still name the new page, and the without-fix build would fail on them (reported as
+# precheck-failed-without-fix). Clearing it once beforehand is not enough.
 
 set -euo pipefail
 
