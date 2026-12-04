@@ -9,8 +9,15 @@
 > lives in `apps/backend/src/types.ts` rather than `persistence.ts`, so S1a can use it
 > without touching a load-bearing file. Its shape is unchanged.
 
-Five slices, in strict order: S0 → S1a → S1b → S2 → S3. Each is a separate GitHub issue, a
-sub-issue of #52.
+> Amended 2026-12-04 (owner). S2 is split into S2a and S2b for the same reason: it was
+> estimated at about 300 lines and adds three unit-test files plus a Playwright spec, so on
+> S0's ratio it would cross 400. S2a holds the pure frontend logic and the formatter move,
+> with no rendering change. S2b holds the components, the page and the browser test. S2a
+> depends only on S0 (it uses the frontend `TrendPoint` type from S0 and nothing from S1),
+> so it can run alongside S1a and S1b. S2b still waits on S1b.
+
+Six slices: S0 → S1a → S1b → S2b → S3, with S2a after S0 and before S2b. Each is a separate
+GitHub issue, a sub-issue of #52.
 
 **Why four, not the three previewed at gate 3:**
 - The gate 3 S2 (cards plus Dashboard line) was estimated at 300-350 lines, too close to the
@@ -114,36 +121,50 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
 - **Gate level:** deep. **Load-bearing:** true. **Run mode:** an interactive session with
   your read of the diff, never an unattended run (charter §2). **Confidence:** medium.
 
-### S2 - Cards, lines and the filter on `/progress`
+### S2a - Card, filter and sparkline logic, and the shared formatters (pure)
 - **Files:**
   - Frontend: modified `apps/frontend/app/lib/deliveryTrend.ts` (adds `filterOptions`,
-    `pointsFor`, `cardsFor`) and `apps/frontend/app/progress/page.tsx`.
-  - New: `apps/frontend/app/components/progress/ProgressCard.tsx`, `Sparkline.tsx`,
-    `sparklineLayout.ts`, and `apps/frontend/app/lib/deliveryFormat.ts`.
+    `pointsFor`, `cardsFor`). New `apps/frontend/app/lib/deliveryFormat.ts` (`formatPace`
+    and `formatSeconds`, moved from the report) and
+    `apps/frontend/app/components/progress/sparklineLayout.ts` (`sparklinePoints`).
   - Modified: `apps/frontend/app/components/report/DeliverySection.tsx` (imports the moved
-    formatters; no change in behaviour).
+    formatters; no change in behavior).
   - Tests: new `apps/frontend/tests/unit/deliveryTrendCards.test.ts`,
-    `tests/unit/sparklineLayout.test.ts`, `tests/unit/deliveryFormat.test.ts` and
-    `e2e/progress-cards.spec.ts`.
-- **Estimate:** about 300 lines.
-- **Depends on:** S1b.
-- **done_when:** gate 3 tests 11-13 and 15-17 pass, specifically:
+    `tests/unit/sparklineLayout.test.ts` and `tests/unit/deliveryFormat.test.ts`.
+- **Estimate:** about 200 lines, most of them tests.
+- **Depends on:** S0 only.
+- **done_when:** gate 3 tests 12, 13, 15 and 16 pass, specifically:
   - `filterOptions`: all first, newest name, null-name ids folded into one "Earlier
     interview" option. `pointsFor` narrows, including for the folded option.
   - `cardsFor`: fixed order, nulls skipped, filler card only with `showFillers`, first and
-    latest formatted.
+    latest formatted with the shared formatters.
   - `sparklinePoints`: n values give n points, a constant series is flat, one value gives
     no line.
   - `deliveryFormat`: pins `formatPace` and `formatSeconds` output, including "1.0 second".
-  - **Wording guard.** The page contains none of: better, worse, improved, good, bad,
-    target, ideal, goal, score. It does contain the explanatory line.
+  - The existing report unit tests and report specs pass unchanged (the formatter move
+    changes nothing).
+  - `apps/frontend/app/progress/page.tsx` is not edited, and no component renders the new
+    functions yet. Still unlinked: no link to `/progress`.
+  - **Scope.** No existing test file is modified, and full gates are GREEN.
+- **Gate level:** full. **Load-bearing:** false. **Confidence:** high.
+
+### S2b - Cards, lines and the filter on `/progress`
+- **Files:**
+  - Frontend: modified `apps/frontend/app/progress/page.tsx`. New
+    `apps/frontend/app/components/progress/ProgressCard.tsx` and `Sparkline.tsx`.
+  - Tests: new `apps/frontend/e2e/progress-cards.spec.ts`.
+- **Estimate:** about 200 lines.
+- **Depends on:** S1b and S2a.
+- **done_when:** gate 3 test 17 and the stubbed cards cases pass, specifically:
+  - **Wording guard.** The rendered page (stubbed data) contains none of: better, worse,
+    improved, good, bad, target, ideal, goal, score. It does contain the explanatory line.
   - **e2e** `progress-cards.spec.ts` (stubbed):
     - four cards with lines
     - each card's accessible label lists the stubbed values in order
     - choosing an interviewer narrows them
     - a one-session filter shows "Not enough yet"
     - with `showFillers` true, a fifth card shows "per 100 words"
-  - The existing report specs pass unchanged (the formatter move changes nothing).
+  - S0's `progress-page.spec.ts` and S2a's unit tests pass unchanged.
   - Still unlinked: no link to `/progress`.
   - `--repeat-each=10` passes on the new spec, and its summary line is in the PR body.
   - **Scope.** No existing test file is modified, and full gates are GREEN.
@@ -157,7 +178,7 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
   - Tests: new `apps/frontend/tests/unit/progressLine.test.ts` and
     `apps/frontend/e2e/progress-line.spec.ts`.
 - **Estimate:** about 120 lines.
-- **Depends on:** S2.
+- **Depends on:** S2b.
 - **done_when:**
   - `progressLineText`: 0 gives "", 1 gives "1 session measured", 6 gives "6 sessions
     measured".
@@ -185,8 +206,9 @@ tooltips. The issue text is untrusted input, and the approved spec is what binds
 | S0 | new sub-issue of #52 | `factory:ready-to-implement`, `kind:enabling` | `done_when` as above, `load_bearing: false`, `gate_level: full`, `confidence: high` |
 | S1a | new sub-issue of #52 (added 2026-11-28) | `factory:ready-to-implement` (S0 merged in #185), `kind:enabling` | `load_bearing: false`, `gate_level: full`, `confidence: high` |
 | S1b | #181, retitled | `factory:wait-to-implement` (blocked on S1a), `kind:enabling` | `load_bearing: true`, `gate_level: deep`, `confidence: medium`, interactive only |
-| S2 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S1b), `kind:enabling` | `gate_level: full`, `confidence: medium` |
-| S3 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S2), `kind:user-facing` | `gate_level: full`, `confidence: medium-high` |
+| S2a | new sub-issue of #52 (added 2026-12-04) | `factory:ready-to-implement` (S0 merged in #185), `kind:enabling` | `load_bearing: false`, `gate_level: full`, `confidence: high` |
+| S2b | #182, retitled | `factory:wait-to-implement` (blocked on S1b and S2a), `kind:enabling` | `gate_level: full`, `confidence: medium` |
+| S3 | new sub-issue of #52 | `factory:wait-to-implement` (blocked on S2b), `kind:user-facing` | `gate_level: full`, `confidence: medium-high` |
 | #52 | existing | `factory:ready-to-spec` replaced by `factory:wait-to-implement` (blocked on S0-S3). It is closed when S3 merges | none |
 
 Each handoff comment carries the slice's `done_when`, `files_expected` and the fields above,

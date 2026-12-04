@@ -144,10 +144,10 @@ Snapshot from triage run `2026-11-14T163251Z-triage-run`, which re-triaged #40, 
 - disposition: wait-to-implement
 - source: https://github.com/mgwinthrop/interview-studio/issues/52
 - last_triaged: 2026-11-27
-- blocked_on: slices #187, #181, #182, #183 (#180 merged in PR #185; closed when #183 merges)
+- blocked_on: slices #187, #181, #190, #182, #183 (#180 merged in PR #185; closed when #183 merges)
 - load_bearing: true (S1 only: persistence.ts)
 - gate_level: per slice
-- done_when: all four slices merged
+- done_when: all slices merged (S0, S1a, S1b, S2a, S2b, S3)
 - confidence: medium
 - notes: Spec approved at all four gates (docs/factory/specs/FQ-52/). Charter NEEDS_SPEC was satisfied by that spec.
 
@@ -504,14 +504,24 @@ Slices added by spec run `2026-11-27T083620Z-spec-52` (FQ-52, owner-approved at 
 - confidence: medium
 - notes: Interactive only, with a human read of the diff (charter §2).
 
-## FQ-182: FQ-52 S2 - Delivery cards, lines and interviewer filter on /progress
-- disposition: wait-to-implement
-- source: https://github.com/mgwinthrop/interview-studio/issues/182
-- last_triaged: 2026-11-27
-- blocked_on: #181
+## FQ-190: FQ-52 S2a - Card, filter and sparkline logic, and shared delivery formatters
+- disposition: ready-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/190
+- last_triaged: 2026-12-04
 - load_bearing: false
 - gate_level: full
-- done_when: see the issue's factory-handoff:v1 comment (spec §S2)
+- done_when: see the issue's factory-handoff:v1 comment (spec §S2a)
+- confidence: high
+- notes: Added by the owner's S2 split on 2026-12-04. Pure frontend logic; depends only on S0.
+
+## FQ-182: FQ-52 S2b - Delivery cards, lines and interviewer filter on /progress
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/182
+- last_triaged: 2026-12-04
+- blocked_on: #181, #190
+- load_bearing: false
+- gate_level: full
+- done_when: see the issue's factory-handoff:v1 comment (spec §S2b)
 - confidence: medium
 
 ## FQ-183: FQ-52 S3 - Dashboard line linking to /progress (release)
