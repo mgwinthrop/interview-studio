@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatPace, formatSeconds } from "../../lib/deliveryFormat";
 import type { DeliverySummaryView, ReportV2View } from "../../lib/report";
 import { MainSection, SubSection } from "./reportParts";
 import { cardStyle, itemTextStyle, itemTitleStyle, panelStyle, plainListStyle, visuallyHidden } from "./reportStyles";
@@ -193,15 +194,6 @@ function Value({ value, format }: { value: number | null; format: (n: number) =>
     );
   }
   return <>{format(value)}</>;
-}
-
-function formatPace(wpm: number): string {
-  return `${Math.round(wpm)} words per minute`;
-}
-
-function formatSeconds(sec: number): string {
-  const s = Math.round(sec * 10) / 10;
-  return `${s.toFixed(1)} ${s === 1 ? "second" : "seconds"}`;
 }
 
 function formatMinSec(sec: number): string {
