@@ -2,7 +2,7 @@ import { Prisma } from "@prisma/client";
 import prisma from "./db";
 import { parseInterviewerDefinition, type InterviewerDefinition } from "./interviewer/schema";
 import type { TurnMetrics } from "./delivery/metrics";
-import type { AnyReport, ConversationTurn, ReportV1, ReportV2, SessionStatus } from "./types";
+import type { AnyReport, ConversationTurn, ReportV1, ReportV2, SessionStatus, StoredDeliverySummary } from "./types";
 
 // ── Read helpers (post-restart fallback for HTTP endpoints) ──────────────────
 // Every query goes through the owning session so one owner never sees another's data.
@@ -221,6 +221,55 @@ export async function listSessionsFromDb(ownerId: string): Promise<
     turnCount: r._count.turns,
     hasReport: r.report !== null,
   }));
+}
+
+/** A stored figure the trend may use: a finite number >= 0, otherwise null (never a guess). */
+const figure = (v: unknown): number | null => (isNum(v) && v >= 0 ? v : null);
+
+/**
+ * FQ-52: the owner's `complete` sessions whose report is format 2 and carries `delivery`,
+ * oldest first by startedAt. Numbers only: every returned figure is checked (see `figure`),
+ * a non-object perTurn entry is skipped, and a session is dropped when turnsMeasured is not a
+ * positive integer or no perTurn entry is left. Returns no strings except the session id and
+ * the interviewer id and name. Never throws on bad JSON and never logs report text.
+ */
+export async function listDeliverySummariesFromDb(ownerId: string): Promise<StoredDeliverySummary[]> {
+  const rows = await prisma.session.findMany({
+    where: { ownerId, status: "complete" },
+    orderBy: { startedAt: "asc" },
+    select: {
+      id: true,
+      startedAt: true,
+      interviewerId: true,
+      interviewerJson: true,
+      report: { select: { reportJson: true } },
+    },
+  });
+  const out: StoredDeliverySummary[] = [];
+  for (const r of rows) {
+    const s = parseReportV2(r.report?.reportJson ?? null)?.delivery?.summary as unknown;
+    if (!isRecord(s) || !Array.isArray(s.perTurn)) continue;
+    const turnsMeasured = s.turnsMeasured;
+    if (!isNum(turnsMeasured) || !Number.isInteger(turnsMeasured) || turnsMeasured < 1) continue;
+    const perTurn = s.perTurn.filter(isRecord).map((t) => ({
+      wordCount: figure(t.wordCount),
+      wordsPerMinute: figure(t.wordsPerMinute),
+      longestPauseSec: figure(t.longestPauseSec),
+      responseGapMs: figure(t.responseGapMs),
+    }));
+    if (perTurn.length === 0) continue;
+    out.push({
+      sessionId: r.id,
+      startedAt: r.startedAt,
+      interviewerId: r.interviewerId,
+      interviewerName: snapshotName(r.interviewerJson),
+      turnsMeasured,
+      totalWords: figure(s.totalWords),
+      fillerCount: figure(s.fillerCount),
+      perTurn,
+    });
+  }
+  return out;
 }
 
 // ── Writes ───────────────────────────────────────────────────────────────────

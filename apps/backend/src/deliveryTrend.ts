@@ -1,6 +1,7 @@
 import express from "express";
 import type { Config } from "./config";
-import { route } from "./httpUtil";
+import { ownerOf, route } from "./httpUtil";
+import type * as persistence from "./persistence";
 import type { StoredDeliverySummary } from "./types";
 
 /** One point per session on the Progress page. Each figure is the median of that session's
@@ -63,15 +64,20 @@ export function sessionPoint(s: StoredDeliverySummary, showFillers: boolean): Tr
 
 /**
  * GET /api/delivery/trend (FQ-52): delivery numbers across sessions for the Progress page.
- * Mounted after the authenticator, so it is owner-scoped like every other route. Sessions
- * come from stored reports in a later slice (docs/factory/specs/FQ-52/03-design.md).
+ * Mounted after the authenticator, so it is owner-scoped like every other route. One point per
+ * session from its stored report summary, oldest first (docs/reports.md).
  */
-export function createDeliveryTrendRouter(deps: { config: Pick<Config, "reportFillerCounts"> }): express.Router {
+export function createDeliveryTrendRouter(deps: {
+  config: Pick<Config, "reportFillerCounts">;
+  persist: Pick<typeof persistence, "listDeliverySummariesFromDb">;
+}): express.Router {
   const router = express.Router();
   router.get(
     "/api/delivery/trend",
     route("delivery-trend", async (_req, res) => {
-      res.json({ showFillers: deps.config.reportFillerCounts, sessions: [] });
+      const showFillers = deps.config.reportFillerCounts;
+      const summaries = await deps.persist.listDeliverySummariesFromDb(ownerOf(res));
+      res.json({ showFillers, sessions: summaries.map((s) => sessionPoint(s, showFillers)) });
     }),
   );
   return router;
