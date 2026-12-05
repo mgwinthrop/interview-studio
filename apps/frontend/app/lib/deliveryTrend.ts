@@ -1,9 +1,18 @@
 // Delivery numbers across sessions for the Progress page (FQ-52). The response is checked
 // whole: anything unexpected is treated as unavailable, never partly shown.
 import { apiUrl } from "./config";
+import { formatPace, formatSeconds } from "./deliveryFormat";
 
 /** Fewer sessions than this leaves nothing to compare, so the page says "Not enough yet". */
 export const MIN_POINTS = 2;
+
+/** Shown under the cards. The page never judges a number (no better, worse, target or score). */
+export const PROGRESS_EXPLANATION =
+  "Each point is one session: the typical value across its spoken answers. Typed answers have no delivery numbers.";
+
+/** Filter values. An interviewer's own value is "id:" plus its id, so none can collide with these. */
+export const ALL_INTERVIEWERS = "all";
+export const EARLIER_INTERVIEWS = "earlier";
 
 export interface TrendPoint {
   sessionId: string;
@@ -86,4 +95,85 @@ export async function fetchTrend(signal?: AbortSignal): Promise<TrendResponse | 
   } catch {
     return null;
   }
+}
+
+const newestFirst = (a: TrendPoint, b: TrendPoint) => Date.parse(b.startedAt) - Date.parse(a.startedAt);
+
+/** Interviewer ids with no name on any of their sessions (sessions from before interviewers). */
+function unnamedIds(points: readonly TrendPoint[]): Set<string> {
+  const named = new Set(points.filter((p) => p.interviewerName !== null).map((p) => p.interviewerId));
+  return new Set(points.map((p) => p.interviewerId).filter((id) => !named.has(id)));
+}
+
+/**
+ * "All interviewers" first, then one option per interviewer (most recently used first),
+ * labelled with its newest session's name. Every interviewer without a name folds into a single
+ * "Earlier interview" option, last.
+ */
+export function filterOptions(points: readonly TrendPoint[]): { value: string; label: string }[] {
+  const options = [{ value: ALL_INTERVIEWERS, label: "All interviewers" }];
+  const seen = new Set<string>();
+  for (const p of [...points].sort(newestFirst)) {
+    if (p.interviewerName === null || seen.has(p.interviewerId)) continue;
+    seen.add(p.interviewerId);
+    options.push({ value: `id:${p.interviewerId}`, label: p.interviewerName });
+  }
+  if (unnamedIds(points).size > 0) options.push({ value: EARLIER_INTERVIEWS, label: "Earlier interview" });
+  return options;
+}
+
+/** The points a filter value selects, in their original order. */
+export function pointsFor(points: readonly TrendPoint[], filter: string): TrendPoint[] {
+  if (filter === ALL_INTERVIEWERS) return [...points];
+  if (filter === EARLIER_INTERVIEWS) {
+    const unnamed = unnamedIds(points);
+    return points.filter((p) => unnamed.has(p.interviewerId));
+  }
+  return points.filter((p) => `id:${p.interviewerId}` === filter);
+}
+
+export type NumberKey = "paceWpm" | "gapMs" | "longestPauseSec" | "answerWords" | "fillersPer100Words";
+
+export interface Card {
+  key: NumberKey;
+  label: string;
+  /** Nulls skipped, in session order. */
+  values: { sessionId: string; startedAt: string; value: number }[];
+  /** Formatted; null when the card has no values. */
+  first: string | null;
+  latest: string | null;
+}
+
+const CARDS: { key: NumberKey; label: string; format: (n: number) => string }[] = [
+  { key: "paceWpm", label: "Pace, typical per answer", format: formatPace },
+  { key: "gapMs", label: "Gap before answering, typical per answer", format: (ms) => formatSeconds(ms / 1000) },
+  { key: "longestPauseSec", label: "Longest pause, typical per answer", format: formatSeconds },
+  {
+    key: "answerWords",
+    label: "Answer length, typical per answer",
+    format: (n) => `${Math.round(n)} ${Math.round(n) === 1 ? "word" : "words"}`,
+  },
+];
+
+const FILLER_CARD = {
+  key: "fillersPer100Words" as const,
+  label: "Filler words per 100 words",
+  format: (n: number) => `${(Math.round(n * 10) / 10).toFixed(1)} per 100 words`,
+};
+
+/** Four cards in a fixed order, plus the filler card last only when showFillers. */
+export function cardsFor(points: readonly TrendPoint[], showFillers: boolean): Card[] {
+  return (showFillers ? [...CARDS, FILLER_CARD] : CARDS).map(({ key, label, format }) => {
+    const values = points.flatMap((p) => {
+      const value = p[key];
+      return value === null || value === undefined ? [] : [{ sessionId: p.sessionId, startedAt: p.startedAt, value }];
+    });
+    return {
+      key,
+      label,
+      values,
+      first: values.length > 0 ? format(values[0].value) : null,
+      latest: values.length > 0 ? format(values[values.length - 1].value) : null,
+    };
+  });
 }
