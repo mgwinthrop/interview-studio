@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Nav } from "../components/Nav";
 import { UsageLine } from "../components/UsageLine";
+import { ProgressLine } from "../components/ProgressLine";
 import { ReportView } from "../components/ReportView";
 import { apiUrl } from "../lib/config";
 import { EARLIER_INTERVIEW_LABEL } from "../lib/interviewers";
@@ -76,6 +77,8 @@ export default function DashboardPage() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  // Bumped after a delete so the delivery line counts again.
+  const [progressRefresh, setProgressRefresh] = useState(0);
 
   // Fetch session list once on mount
   useEffect(() => {
@@ -165,6 +168,7 @@ export default function DashboardPage() {
       setSessions((prev) => prev.filter((s) => s.id !== id));
       setSelectedId(null);
       setReport(null);
+      setProgressRefresh((n) => n + 1);
     } catch {
       setDeleteError("Could not delete session.");
     } finally {
@@ -235,6 +239,7 @@ export default function DashboardPage() {
           Completed conversations and their reports
         </p>
         <UsageLine />
+        <ProgressLine refreshKey={progressRefresh} />
       </header>
 
       {/* Body: empty state or two-column layout */}
