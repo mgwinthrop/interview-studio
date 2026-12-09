@@ -24,6 +24,216 @@ The corresponding live labels use the `factory:` prefix, for example
 
 ---
 
+## Added by triage run `2026-12-09T233739Z-triage-run`
+
+Triaged the remaining 17 untriaged open issues: #203–#213 and #80, #84, #90, #155, #156, #157. Not triaged: #234 (tracking issue, not a work item). Plan: #234.
+
+## FQ-203: Fill the empty architecture gate with dependency rules, and add a backend lint
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/203
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/package.json, backend lint config, gate rules (owner edit)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:factory. Touches `.claude/scripts/gates.sh`, CI and the root `package.json` (all load-bearing; `.claude/**` changes are the owner's edit). The dependency-checker choice is reserved for the owner.
+
+## FQ-204: Share one contracts package between backend and frontend
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/204
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: packages/contracts (new), apps/*/package.json, wsMessages.ts, frontend types
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:enabling. Touches `wsMessages.ts`, `interviewer/schema.ts` and the root `package.json` (load-bearing); changes the workspace layout; more than 5 files.
+
+## FQ-205: Extract the conversation engine from SessionController as a pure core
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/205
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/sessionController.ts, orchestrator.ts, new engine and runtime modules
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Architectural direction (owner gate). One architecture spec covers #205, #206, #207 and #209. Touches `wsServer.ts` and the session controller.
+
+## FQ-206: Route every model and speech call through one gateway with an interceptor chain
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/206
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/**, new gateway module
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Architectural direction (owner gate), in the shared architecture spec with #205, #207, #209. Touches `providers/**`.
+
+## FQ-207: Emit typed session events to a journal with subscribers
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/207
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: new journal module, apps/backend/prisma/schema.prisma
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Architectural direction, in the shared architecture spec with #205, #206, #209. Implementation follows #205.
+
+## FQ-208: Finish the client session rebuild (FQ-108 phases 2–5) before new session UI
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/208
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: docs/factory/specs/FQ-108/*, apps/frontend/app/session/core|runtime|adapters/**
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. FQ-108 has an approved spec; phases 2-5 need the owner checkpoint (reopen gate 3) before slicing. Also update the stale FQ-108 status file. Participant consent screens for the two-month target will need the session screen.
+
+## FQ-209: Move the engine into packages that a second product can use
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/209
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: packages/engine-core, engine-runtime, gateway (new)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Blocked on #205, #206, #207 (shared architecture spec and implementation). Real work, but not needed for the two-month multi-user target; recommended after it.
+
+## FQ-210: Quick security hardening: headers, blocking audit, secret scanning, pinned actions, HTTP rate limits
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/210
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/frontend/next.config.mjs, apps/backend/src/app.ts, .github/workflows/** (owner read)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Mixed items: workflow changes and action pinning are load-bearing (`.github/**`); header and rate-limit libraries are dependency choices. Expect the spec to split it.
+
+## FQ-211: Classify every stored field, message and provider payload by data class
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/211
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/security/dataClass.ts (new), Prisma field and message tables
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:enabling. Touches `prisma/**`, `wsMessages.ts`, `providers/**`. Critical path for interviewing other people (their words are C3). Spec can run alongside #203 and #204.
+
+## FQ-212: Enforce where each data class may go, in one place in the provider layer
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/212
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/egress.ts (new), config.ts, callsRoutes.ts
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Blocked on #211 (data classes), #206 (gateway). Critical path for the two-month target; spec together with or right after #211, once the gateway shape (#206) is agreed.
+
+## FQ-213: Replace console logging with a structured logger that cannot accept text
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/213
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/security/log.ts (new), every backend module with console.*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:enabling. More than 5 files; touches `wsServer.ts` and `providers/**`; logging library is a dependency choice. Its spec needs only the C0 idea from #211.
+
+## FQ-80: factory-tune: the 400-line STOP_IF counts tests, which blocks well-tested load-bearing fixes
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/80
+- last_triaged: 2026-12-09
+- repro: not-attempted (policy question, nothing to reproduce)
+- files_expected: docs/factory/CHARTER.md (owner edit), docs/factory/DECISIONS.md
+- load_bearing: false
+- gate_level: fast
+- done_when: decided at constraint review
+- confidence: high
+- notes: kind:factory. Charter change (STOP_IF counting tests and run records); owner-only. Bundle with #84, #157 and today's charter gaps for the constraint review due 2026-12-14 (factory-tune).
+
+## FQ-84: factory-monitor: charter gaps collected from the 2026-11-14 triage runs
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/84
+- last_triaged: 2026-12-09
+- repro: not-attempted (policy question, nothing to reproduce)
+- files_expected: docs/factory/CHARTER.md (owner edit), docs/factory/DECISIONS.md
+- load_bearing: false
+- gate_level: fast
+- done_when: decided at constraint review
+- confidence: high
+- notes: kind:factory. Charter wording decisions; owner-only. Bundle with #80, #157 for the 2026-12-14 constraint review.
+
+## FQ-90: Factory hook blocks read-only commands that mention a protected path
+- disposition: needs-info
+- source: https://github.com/mgwinthrop/interview-studio/issues/90
+- last_triaged: 2026-12-09
+- repro: not-attempted (policy question)
+- files_expected: .claude/hooks/block-merge.sh (owner edit)
+- load_bearing: true
+- gate_level: deep
+- done_when: answer the question on the issue
+- confidence: high
+- notes: kind:factory. Proposal conflicts with the 2026-11-17 ruling in CLAUDE.md (keep the hook a plain substring check); owner to close or narrow.
+
+## FQ-155: factory-monitor: flaky backend test — custom-interviewer stored phase read as "middle" instead of "end"
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/155
+- last_triaged: 2026-12-09
+- repro: not-attempted (needs Prisma engines and a test loop under CPU load)
+- files_expected: apps/backend/src/sessionController.ts, apps/backend/src/persistence.ts, src/__tests__/server.session.test.ts (interactive only)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Flaky test once in 120 runs. Deciding between a short wait timeout and out-of-order phase writes needs a reproduction under load; a write-order fix touches load-bearing `persistence.ts`, and the test file is load-bearing.
+
+## FQ-156: factory-monitor: live session page changed 17 times by the factory; its new behaviours are not in docs/
+- disposition: ready-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/156
+- last_triaged: 2026-12-09
+- repro: confirmed (grep of docs/ finds no debug=1 or end dialog)
+- files_expected: docs/how-it-works.md
+- load_bearing: false
+- gate_level: fast
+- done_when: docs/how-it-works.md "Session lifecycle" describes the end dialog (including End session from the pause screen), the Resume microphone-warning timing and ?debug=1, matching apps/frontend/app/session/; grep finds debug=1; only docs/ changes; gates fast GREEN
+- confidence: medium
+- notes: kind:enabling. Home chosen at triage with the owner present. #208 will change the page again.
+
+## FQ-157: factory-monitor: charter gaps from the 2026-11-16 triage runs (follow-up to #84)
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/157
+- last_triaged: 2026-12-09
+- repro: not-attempted (policy question, nothing to reproduce)
+- files_expected: docs/factory/CHARTER.md (owner edit), docs/factory/DECISIONS.md
+- load_bearing: false
+- gate_level: fast
+- done_when: decided at constraint review
+- confidence: high
+- notes: kind:factory. Charter wording decisions (overlaps #84 item 1); owner-only. Bundle with #80, #84 for the 2026-12-14 constraint review.
+
+---
+
 ## Added by triage run `2026-12-09T232957Z-triage-run`
 
 Triaged 20 of 37 qualifying open issues (#214–#233, the 20 most recently updated), under the 20-item cap. Not triaged in this run: #203–#213, #234 (tracking issue, not a work item), #80, #84, #90, #155, #156, #157. Plan and dependency graph: #234.
