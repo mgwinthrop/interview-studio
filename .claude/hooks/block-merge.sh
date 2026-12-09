@@ -31,6 +31,20 @@ block() {
   exit 2
 }
 
+# Same exit and the same matching as block(); only the message differs, so an agent
+# blocked on a protected path is not told it was trying to merge (#90).
+block_protected() {
+  echo "BLOCKED by factory hook: $1" >&2
+  echo "" >&2
+  echo "This command names a protected factory path next to a write verb or redirect." >&2
+  echo "The check is a plain text match (owner rulings 2026-11-17 and 2026-12-09)," >&2
+  echo "so read-only commands can match too. Do not reword the command to get past it:" >&2
+  echo "  - read files with the Read tool and list them with the Glob tool;" >&2
+  echo "  - run the gates as 'npm run gates:<level>', which does not name the path;" >&2
+  echo "  - changing a protected file needs the owner's explicit request in this session." >&2
+  exit 2
+}
+
 # Merging, in every spelling.
 case "$CMD" in
   *"gh pr merge"*)          block "gh pr merge" ;;
@@ -58,7 +72,7 @@ fi
 # route around the Edit deny rules in settings.json.
 if printf '%s' "$CMD" | grep -qE '(docs/factory/CHARTER\.md|\.factory/gates\.conf|\.claude/|\.agents/|\.codex/)'; then
   if printf '%s' "$CMD" | grep -qE '(^|[;&|[:space:]])(sed|tee|cat[[:space:]]*>|>|>>|rm|mv|cp|truncate)'; then
-    block "writing to a protected factory file via the shell"
+    block_protected "possible write to a protected factory file via the shell"
   fi
 fi
 

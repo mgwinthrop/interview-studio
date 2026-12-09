@@ -1,0 +1,57 @@
+name: Protected paths
+
+# #90: the shell hook is a plain text match by owner ruling, so it misses writes through
+# node -e, python -c, git apply and similar. This check reads the pull request's diff instead
+# of the command, so it sees every change to a factory-policy file however it was made.
+#
+# An agent branch (claude/* or codex/*) that changes a protected path fails here until the
+# owner adds the label "owner-approved:protected-paths" at review. Agents never apply that
+# label (CLAUDE.md). Branches a human opens are skipped, which GitHub counts as passing.
+#
+# The same identity opens agent pull requests and approves them on this repo, so the label is
+# an explicit, visible owner act at review time, not an independent approval. The independent
+# boundary remains the owner's merge.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled, ready_for_review]
+
+permissions:
+  contents: read
+
+jobs:
+  protected-paths:
+    if: startsWith(github.head_ref, 'claude/') || startsWith(github.head_ref, 'codex/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Fail on unapproved changes to factory-policy paths
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved:protected-paths') }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$BASE_REF"
+          changed="$(git diff --name-only "origin/$BASE_REF...HEAD")"
+          hits="$(printf '%s\n' "$changed" | grep -E '^(\.claude/|\.factory/|\.agents/|\.codex/|\.github/|docs/factory/CHARTER\.md$|AGENTS\.md$|CLAUDE\.md$|package\.json$)' || true)"
+          if [ -z "$hits" ]; then
+            echo "No protected factory-policy paths changed."
+            exit 0
+          fi
+          echo "Protected factory-policy paths changed on an agent branch:"
+          printf '  %s\n' $hits
+          if [ "$APPROVED" = "true" ]; then
+            echo "Label owner-approved:protected-paths is present: passing."
+            exit 0
+          fi
+          echo "::error::Protected paths changed without the owner-approved:protected-paths label. The owner adds it after reading the diff."
+          exit 1
+
+  factory-hook-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Hook must-block and must-allow table
+        run: bash tests/factory/hook.test.sh
