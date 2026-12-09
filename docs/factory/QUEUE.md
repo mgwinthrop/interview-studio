@@ -24,6 +24,252 @@ The corresponding live labels use the `factory:` prefix, for example
 
 ---
 
+## Added by triage run `2026-12-09T232957Z-triage-run`
+
+Triaged 20 of 37 qualifying open issues (#214–#233, the 20 most recently updated), under the 20-item cap. Not triaged in this run: #203–#213, #234 (tracking issue, not a work item), #80, #84, #90, #155, #156, #157. Plan and dependency graph: #234.
+
+## FQ-214: Bind each model role to a provider, with credentials stored only by reference
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/214
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/**, apps/backend/src/settings*.ts, apps/backend/prisma/schema.prisma, apps/backend/src/config.ts, apps/frontend/app/settings/*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #206 (gateway), #211 (data classes), #212 (egress). Load-bearing (providers/**, prisma/**). Design depends on the gateway (#206) spec; spec after #206 is approved. Includes dependency choices (registry format) reserved for the owner.
+
+## FQ-215: Check a model is fit for its role before it can be used
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/215
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/**, apps/frontend/app/settings/*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #214; session-screen warning also #208. Load-bearing (providers/**). User-visible feature; spec after #214.
+
+## FQ-216: Record an append-only audit trail of access, export, deletion and data leaving the machine
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/216
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/prisma/schema.prisma, new audit module and route, apps/frontend/app/audit (new)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #207 (journal), #211, #212, #213. Load-bearing (prisma/**, persistence.ts). Adds an audit page and route.
+
+## FQ-217: Record what produced every report and draft
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/217
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/prisma/schema.prisma, apps/backend/src/reportGenerator.ts, apps/backend/src/interviewer/designer.ts, apps/frontend/app/components/report/*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #206, #207, #214. Load-bearing (prisma/**). Shown on the report page.
+
+## FQ-218: Complete the usage record: speech, cache and thinking tokens, stop reasons, latency, and history that survives deletion
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/218
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/prisma/schema.prisma, apps/backend/src/usage.ts, apps/backend/src/usageRoutes.ts, apps/frontend/app/usage/*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #206, #214. Load-bearing (prisma/**, providers/**). Owner decided 2026-12-09: usage rows survive session deletion. Changes a REST response shape.
+
+## FQ-219: Use prompt caching for the stable part of each prompt, and measure the saving
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/219
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/interviewer/prompt.ts, apps/backend/src/providers/**
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. blocked on #218 (usage record must exist for a baseline), #214, #215. Load-bearing (interviewer/prompt.ts, providers/**). Must keep VOICE_REMINDER last.
+
+## FQ-220: Add an OpenAI-compatible provider adapter (covers OpenAI, Azure, OpenRouter, vLLM, Ollama, LM Studio, llama.cpp)
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/220
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/** (new adapter)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #214, #212, #215. Load-bearing (providers/**). New third-party recipients: owner set direction 2026-12-09 (bring your own model); each endpoint's location and allowed classes are operator policy. SDK versus fetch is a dependency choice.
+
+## FQ-221: Add a decision provider for typed, probability-scored decisions (Jev-style, with an LLM fallback)
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/221
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/types.ts, apps/backend/src/providers/** (new adapters)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. blocked on #206, #214, #212. Load-bearing (providers/**). Hosted decision API is a new third party (never-automate); recommended out of v1.
+
+## FQ-222: Treat stored and model-written text in prompts as untrusted data
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/222
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/interviewer/prompt.ts, apps/backend/src/interviewer/schema.ts, apps/frontend/app/interviewers/edit/*
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. Load-bearing (interviewer/prompt.ts, interviewer/schema.ts). Spec can start now; adds editor warnings, so user-facing.
+
+## FQ-223: Support Claude through Amazon Bedrock and Google Vertex AI
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/223
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/** (new adapters)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. blocked on #214, #212, #215. Load-bearing (providers/**). SDK packages are a dependency choice for the owner.
+
+## FQ-224: Move phases on coverage of goals, not only on turn counts
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/224
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/interviewer/schema.ts, apps/backend/src/interviewer/prompt.ts, apps/backend/src/orchestrator.ts, apps/backend/src/wsMessages.ts, apps/backend/prisma/schema.prisma, presets
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #205 (engine core), #207, #211, #212, #213, #214; session screen #208. Load-bearing (interviewer/schema.ts, prompt.ts, wsMessages.ts, prisma/**). Product decisions listed in the issue.
+
+## FQ-225: Add a silent analyst that steers the interviewer without slowing replies
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/225
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/**, apps/backend/src/interviewer/prompt.ts, apps/backend/src/wsServer.ts, apps/backend/src/wsMessages.ts
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #207, #208, #224, #214, #222, #213. Load-bearing (providers/**, prompt.ts, wsServer.ts, wsMessages.ts).
+
+## FQ-226: Support local speech-to-text and text-to-speech
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/226
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/providers/** (new adapters)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #214, #212, #215. Load-bearing (providers/**). Transcoding versus protocol change is an owner decision.
+
+## FQ-227: Add a fully local mode where nothing leaves the machine
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/227
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/config.ts, apps/backend/src/providers/**, apps/frontend session and report screens
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #212, #214, #220, #221, #226; badge #208. Load-bearing (providers/**).
+
+## FQ-228: Publish a versioned API with scoped credentials
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/228
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/auth.ts, route modules, apps/backend/prisma/schema.prisma
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. blocked on #203, #204, #211, #212, #213, #216. Load-bearing (auth.ts, prisma/**). Owner decided 2026-12-09: keys receive up to C2 by default; C3 needs operator opt-in per key.
+
+## FQ-229: Add a read-only MCP server on top of the API
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/229
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: new MCP server package
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #228, #212, #216. Sends content to the MCP client's model, a new third-party path (never-automate). Owner decided the data ceiling 2026-12-09 (C2 default, C3 opt-in per key); the spec must re-confirm it.
+
+## FQ-230: Add a CLI for evals and operations
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/230
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: packages/cli (new)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. blocked on #228, #204. New package; more than 5 files.
+
+## FQ-231: Add a study: many sessions with shared goals and one synthesis
+- disposition: needs-info
+- source: https://github.com/mgwinthrop/interview-studio/issues/231
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/prisma/schema.prisma, engine packages (new)
+- load_bearing: true
+- gate_level: deep
+- done_when: answer the question on the issue, then re-triage
+- confidence: high
+- notes: kind:user-facing. Product intent, which the charter reserves for the owner. Question: Which product, if any, should use studies first (knowledge capture at roll-off is the recommendation), is it a personal project or a firm accelerator, and has ownership of the engine been confirmed with Legal?
+
+## FQ-232: Prerequisites before more than one user, or before interviewing other people
+- disposition: needs-info
+- source: https://github.com/mgwinthrop/interview-studio/issues/232
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: epic; child issues decide files
+- load_bearing: true
+- gate_level: deep
+- done_when: answer the question on the issue, then re-triage
+- confidence: high
+- notes: kind:user-facing. Product intent, which the charter reserves for the owner. Question: Will Interview Studio become multi-user, or interview people other than its user, and if so when? Until decided, identity, encryption at rest, consent and data-rights work stays parked.
+
+## FQ-233: MCP write tools and webhooks
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/233
+- last_triaged: 2026-12-09
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: MCP server package, webhook module (new)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. blocked on #232 (identity and consent), #229, #228. Parked behind the multi-user decision.
+
+---
+
 Snapshot from triage run `2026-11-14T163251Z-triage-run`, which re-triaged #40, #41 and #45 (the only open issues untriaged or updated since `2026-11-14T131849Z-triage-run`) and carries the other 18 entries forward from that run unchanged. Live labels on 2026-11-14: ready-to-implement 1, ready-to-spec 13, needs-info 3, wait-to-implement 3, in-progress 0, awaiting-review 0.
 
 ## Closed since the 2026-11-14T13:18Z snapshot
