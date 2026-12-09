@@ -185,16 +185,16 @@ Triaged the remaining 17 untriaged open issues: #203–#213 and #80, #84, #90, #
 - notes: kind:factory. Charter wording decisions; owner-only. Bundle with #80, #157 for the 2026-12-14 constraint review.
 
 ## FQ-90: Factory hook blocks read-only commands that mention a protected path
-- disposition: needs-info
+- disposition: ready-to-spec
 - source: https://github.com/mgwinthrop/interview-studio/issues/90
 - last_triaged: 2026-12-09
 - repro: not-attempted (policy question)
-- files_expected: .claude/hooks/block-merge.sh (owner edit)
+- files_expected: root package.json, .claude/settings.json, .claude/hooks/block-merge.sh, CLAUDE.md, .github/CODEOWNERS, .github/workflows/** (protected-paths check), tests/factory/hook.test.sh (all owner edits)
 - load_bearing: true
 - gate_level: deep
-- done_when: answer the question on the issue
+- done_when: decided at spec
 - confidence: high
-- notes: kind:factory. Proposal conflicts with the 2026-11-17 ruling in CLAUDE.md (keep the hook a plain substring check); owner to close or narrow.
+- notes: kind:factory. Owner decision (2026-12-09): keep the substring hook; parsing approach closed per the 2026-11-17 ruling. Re-scoped to a gates alias, CODEOWNERS plus a required protected-paths CI check, and honest hook messages with a must-block test table. Moved from needs-info.
 
 ## FQ-155: factory-monitor: flaky backend test — custom-interviewer stored phase read as "middle" instead of "end"
 - disposition: ready-to-spec
