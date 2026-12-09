@@ -233,28 +233,28 @@ Triaged 20 of 37 qualifying open issues (#214–#233, the 20 most recently updat
 - notes: kind:enabling. blocked on #228, #204. New package; more than 5 files.
 
 ## FQ-231: Add a study: many sessions with shared goals and one synthesis
-- disposition: needs-info
+- disposition: wait-to-implement
 - source: https://github.com/mgwinthrop/interview-studio/issues/231
 - last_triaged: 2026-12-09
 - repro: not-attempted (feature request, nothing to reproduce)
 - files_expected: apps/backend/prisma/schema.prisma, engine packages (new)
 - load_bearing: true
 - gate_level: deep
-- done_when: answer the question on the issue, then re-triage
-- confidence: high
-- notes: kind:user-facing. Product intent, which the charter reserves for the owner. Question: Which product, if any, should use studies first (knowledge capture at roll-off is the recommendation), is it a personal project or a firm accelerator, and has ownership of the engine been confirmed with Legal?
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. Owner answers (2026-12-09): personal project; interviewing others is in scope within two months. Moved from needs-info; blocked on #207, #209, #211 and consent from #232. Which use comes first is left to the spec.
 
 ## FQ-232: Prerequisites before more than one user, or before interviewing other people
-- disposition: needs-info
+- disposition: ready-to-spec
 - source: https://github.com/mgwinthrop/interview-studio/issues/232
 - last_triaged: 2026-12-09
 - repro: not-attempted (feature request, nothing to reproduce)
 - files_expected: epic; child issues decide files
 - load_bearing: true
 - gate_level: deep
-- done_when: answer the question on the issue, then re-triage
-- confidence: high
-- notes: kind:user-facing. Product intent, which the charter reserves for the owner. Question: Will Interview Studio become multi-user, or interview people other than its user, and if so when? Until decided, identity, encryption at rest, consent and data-rights work stays parked.
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:user-facing. Owner answer (2026-12-09): multi-user and interviewing people other than the user within two months; stays a personal project. Moved from needs-info. Critical path for that target.
 
 ## FQ-233: MCP write tools and webhooks
 - disposition: wait-to-implement
