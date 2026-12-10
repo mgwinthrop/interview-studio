@@ -24,7 +24,7 @@ Server tests share one harness: see "Adding a server test" in `docs/contributing
 
 Before publishing, run all of: `npm test`, frontend `npm test`, frontend lint, frontend build, `npm run test:e2e`, backend build.
 
-Factory gates: `./.claude/scripts/gates.sh fast|full|deep` gives the deterministic verdict; run it as `npm run gates:fast|gates:full|gates:deep` from the root (see "Working with the shell hook"). The root `package.json` fans each gate out to both apps (`typecheck`, `lint`, `test` = backend then frontend unit tests, `build`, `e2e` = the Playwright suite, `audit`). `e2e` is required at `full` and `deep`; it needs the Chromium build the pinned `@playwright/test` expects and free ports 3000 and 3001, and without them the verdict is MISCONFIGURED. CI also runs it on every pull request. The gates need `npx prisma generate` to have run, which downloads engines from `binaries.prisma.sh`.
+Factory gates: `./.claude/scripts/gates.sh fast|full|deep` gives the deterministic verdict. The root `package.json` fans each gate out to both apps (`typecheck`, `lint`, `test` = backend then frontend unit tests, `build`, `e2e` = the Playwright suite, `audit`). `e2e` is required at `full` and `deep`; it needs the Chromium build the pinned `@playwright/test` expects and free ports 3000 and 3001, and without them the verdict is MISCONFIGURED. CI also runs it on every pull request. The gates need `npx prisma generate` to have run, which downloads engines from `binaries.prisma.sh`.
 
 `http://localhost:3000/avatar` previews every avatar state with no backend, keys or microphone. Use it to check UI states and reduced motion.
 
@@ -125,19 +125,14 @@ with these habits. Never reword a command to slip past the check.
   or pipe it to the next command.
 - Give commands that name a protected path (`git add`, `git diff`, `git show`) their own
   shell call. Don't chain them with `sed`, `tee`, `rm`, `mv`, `cp` or a redirect.
-- Run the gates as `npm run gates:fast`, `npm run gates:full` or `npm run gates:deep` from
-  the repository root. They call `./.claude/scripts/gates.sh <level>` without naming
-  `.claude/` in the command, so holding a port open (`>/dev/null`, `&`, `kill`) or
-  capturing output no longer trips the hook. Calling `gates.sh` directly still works, but
-  then never redirect it to a file or through `tee`.
+- Run the gates as `./.claude/scripts/gates.sh <level>`, never redirected to a file
+  (`> file`, `>> file`) or through `tee`. The command names `.claude/`, so the hook blocks
+  any write next to it.
   - For a long `full` or `deep` run, use your shell tool's background mode and read its
     captured output, which ends with the `FACTORY_GATES:` line.
+  - `2>&1 | tail -n 30` is fine: it writes no file.
   - Don't add a log option to `gates.sh`. It is deny-listed for editing in
     `.claude/settings.json`.
-- List protected directories with your file-search tool, not `ls` with a redirect.
-- Never apply the `owner-approved:protected-paths` label. The "Protected paths" CI check
-  fails an agent pull request that changes a factory-policy file until the owner adds it at
-  review (#90).
 
 Shell-parsing exceptions in the hook were tried and rejected on 2026-11-17: two
 independent verifications found commands the old hook blocked that got through. Keep the

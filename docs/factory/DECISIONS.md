@@ -26,34 +26,6 @@ evidence. "It seemed fine" is not.>
 
 ---
 
-### 2026-12-09 - The shell hook stays a text match; protected files are checked in CI (#90)
-
-**Change:** Before: the only shell-side guard for factory-policy files was the substring check
-in `.claude/hooks/block-merge.sh`, which also blocked read-only commands and told agents they
-were trying to merge. After: the hook's matching is unchanged; protected-path blocks get their
-own message; gate runs use `npm run gates:<level>`, which does not name `.claude/`; a
-must-block test table (`tests/factory/hook.test.sh`) runs in CI; and a "Protected paths" CI
-check fails an agent pull request that changes a factory-policy file until the owner adds the
-`owner-approved:protected-paths` label.
-
-**Evidence:** On 2026-11-17, two independent verifications of a hook that parsed commands
-found writes the plain text match had blocked but the parser let through, so parsing was
-rejected (recorded in CLAUDE.md, not here until now). #90 (2026-11-14) recorded the friction:
-gate runs holding a port open, `sed -n` reads and `ls` with `2>/dev/null` were all blocked.
-The hook also never sees writes through `node -e`, `python -c`, `git apply`, `dd` or
-`install`; a diff-based check does.
-
-**Risk accepted:** Agent pull requests here are opened under the owner's own account, so the
-label is a visible owner act at review, not an independent approval, and an agent could apply
-it. CLAUDE.md forbids that; the owner's merge remains the boundary. Code-owner review was not
-enabled, because an author cannot approve their own pull request and every pull request here
-has the owner as author.
-
-**Revisit if:** Agents get their own GitHub identity (then require code-owner review), or a
-protected-file change reaches `main` without the label.
-
----
-
 ## Seed entries
 
 ### 2026-08-16 - Merge is never automated, on any tier
