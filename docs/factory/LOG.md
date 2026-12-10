@@ -54,7 +54,8 @@ run or pull request.
 
 A record is never edited after it is pushed. A run that opens a pull request opens it
 first, then writes its record with the pull request number, then adds a link to the record
-to the pull request body (`gh pr edit <n> --body-file <file>`). A run with no pull request
+to the pull request body (`gh pr edit <n> --body-file <file>`, or
+`gh api -X PATCH repos/<owner>/<repo>/pulls/<n> -F body=@<file>` where GraphQL is refused). A run with no pull request
 sets `pull_request: none`. If a later fact matters, write it in the next record or the pull
 request body.
 
@@ -73,7 +74,8 @@ in the shell's current directory. Inside the worktree that path does not exist (
 `factory-log` tree has no `.claude/`), the hook fails to start, and every hook check is off.
 So each step that works in the worktree is one shell call that starts in the main checkout
 and enters the worktree with `cd ... &&` inside the same command. Do not use `git -C <dir>`
-for the push: the hook recognizes force-push options only after a plain `git push`. If your
+for the push: the hook recognizes a force option only when it comes directly after a plain
+`git push` (`git push --force`, `git push -f`), so never pass one anywhere. If your
 shell keeps the directory between calls, return to the main checkout before the next call.
 
 ```sh
@@ -103,7 +105,10 @@ twice in total:
    `cd "$TMPDIR/factory-log-<run_id>" && git rebase --abort && git reset --hard origin/factory-log`.
    The worktree holds only this run's commit. Write the record again, rebuild the affected
    `QUEUE.md` entries from live labels, and commit again.
-3. Push a second time, the same way as call 2. If that is rejected too, stop trying. Put the
+3. Push a second time. After step 1 the commit already exists, so push only:
+   `cd "$TMPDIR/factory-log-<run_id>" && git push origin HEAD:refs/heads/factory-log`
+   (running call 2 again would stop at `git commit` with nothing to commit). After step 2,
+   run call 2 in full. If the second push is rejected too, stop trying. Put the
    full record and the reason in the run's final output, with the status
    `infrastructure-failed`, so a human or the next run can push it. Never force-push and
    never push with a `+` refspec.
@@ -124,10 +129,10 @@ git show origin/factory-log:QUEUE.md
 
 On GitHub, the branch is browsable at `tree/factory-log`. The branch started on 2026-12-10
 with the 70 records and `STATE.md` copied unchanged from the default branch, where
-`git log -- docs/factory/runs` keeps their history. Three things on it never were on the
+`git log -- docs/factory/runs` keeps their history. Four things on it never were on the
 default branch: the record `runs/2026-12-10T150000Z-triage-245.md` and the FQ-245 entry in
-`QUEUE.md`, both taken from the unmerged pull request #246, and `runs/README.md`, rewritten
-as a pointer to this file.
+`QUEUE.md`, both taken from the unmerged pull request #246; `runs/README.md`, rewritten as a
+pointer to this file; and the branch's root `README.md`.
 
 ## Protection
 
@@ -136,11 +141,14 @@ Immutability is a rule, enforced in three layers, and one of them is not in plac
 1. **Ruleset (owner action, pending as of 2026-12-10):** a ruleset on `refs/heads/factory-log`
    that blocks deletion and non-fast-forward pushes and requires no pull request. Until it
    exists, nothing on GitHub stops a run from rewriting or deleting the branch.
-2. **Shell hook:** `block-merge.sh` blocks `git push --force` and `git push -f` typed as a
-   plain `git push`, and only when the shell call starts in the main checkout (see above).
-   It does not see `git -C <dir> push --force`, a `+` refspec, `git push --delete` or
-   `git push origin :factory-log`. That is why the procedure starts every call in the main
-   checkout, avoids `-C`, and forbids `+`. Branch deletion is covered by the ruleset only.
+2. **Shell hook:** `block-merge.sh` blocks the text `git push --force` and `git push -f`,
+   that is, a force option directly after `git push`, and only when the shell call starts in
+   the main checkout (see above). It does not see a force option placed after the remote or
+   refspec (`git push origin HEAD:refs/heads/factory-log --force`), `git -C <dir> push
+   --force`, a `+` refspec, `git push --delete` or `git push origin :factory-log`. That is
+   why the procedure starts every call in the main checkout, avoids `-C`, and forbids force
+   options and `+` anywhere. Rewriting and deleting the branch are fully covered only by
+   the ruleset.
 3. **This file and the contract:** never force-push, never delete the branch, never edit a
    pushed record.
 
