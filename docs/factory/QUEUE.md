@@ -100,6 +100,18 @@ Triaged #239–#244, the contributor and review issues filed on 2026-12-10. Not 
 - confidence: high
 - notes: kind:enabling. Question: CLA, DCO sign-off or MIT only for outside contributions? Owner decision; worth a short legal check first.
 
+## FQ-245: Give every interviewer escalation, failure, out-of-scope and trust-signal defaults
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/245
+- last_triaged: 2026-12-10
+- repro: not-attempted (feature request, nothing to reproduce)
+- files_expected: apps/backend/src/interviewer/prompt.ts, apps/backend/src/interviewer/schema.ts, apps/backend/src/sessionController.ts, apps/frontend/app/session/page.tsx, docs/interviewers.md, new tests
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec (draft conditions in the issue body)
+- confidence: medium
+- notes: kind:user-facing. Touches `interviewer/prompt.ts` and `interviewer/schema.ts` (both LOAD_BEARING); likely over the line limit. Part of the multi-user minimum for #232; spec them together. Open spec questions: stop-phrase matching in code vs. a UI control only, and whether trust signals touch the session core (also LOAD_BEARING under FQ-108).
+
 ---
 
 ## Added by triage run `2026-12-09T233739Z-triage-run`
