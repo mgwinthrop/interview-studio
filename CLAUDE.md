@@ -89,8 +89,8 @@ For first-time setup and the local dry run, follow `docs/factory/README.md`.
 ## Read first
 
 The live queue is GitHub issue labels plus `factory-handoff:v1` comments.
-`docs/factory/QUEUE.md` is a snapshot for humans and audit, so an unmerged snapshot must
-never be used as the handoff between routines.
+`QUEUE.md` on the `factory-log` branch is a snapshot for humans and audit, so a snapshot
+must never be used as the handoff between routines.
 
 ## Non-negotiable
 
@@ -159,8 +159,10 @@ judgment at once. When that queue is full, producing more is not progress.
 
 ## State lives in files, not conversations
 
-Write one immutable record under `docs/factory/runs/` using its documented format. Update
-GitHub labels for operational state. Sessions end and transcripts are not the queue.
+Write one immutable record under `runs/` on the `factory-log` branch, pushed directly with
+no pull request, as `docs/factory/LOG.md` describes. Never open a pull request only for a
+record or a snapshot. Update GitHub labels for operational state. Sessions end and
+transcripts are not the queue.
 
 ## Writing for the next reader
 

@@ -26,6 +26,57 @@ evidence. "It seemed fine" is not.>
 
 ---
 
+### 2026-12-10 - Run records and snapshots move to a factory-log branch (#247)
+
+**Change:** Before: every run wrote a record under `docs/factory/runs/` on the default branch,
+and triage and spec rebuilt `docs/factory/QUEUE.md`, all through pull requests the owner had
+to merge. After: records, `QUEUE.md` and `STATE.md` live on `factory-log`, a branch with no
+shared history that is never merged into the default branch. Runs push to it directly with no
+pull request and never force-push. The record format and the write procedure moved to
+`docs/factory/LOG.md` on the default branch, so changing them still needs review. The 70
+existing records and `STATE.md` were copied unchanged, and the default branch's history keeps
+them. `QUEUE.md` was copied with the FQ-245 entry added, and the #245 triage record was added;
+both came from the unmerged #246 and were never on the default branch. `runs/README.md` became
+a pointer to `LOG.md`. The first commit on `factory-log` and its `README.md` describe the copy
+as "unchanged", which overstates it; `LOG.md` has the accurate account.
+
+**Evidence:** Triage and spec runs on 2026-12-09 and 2026-12-10 opened PRs #235 and #246 only
+to add records and snapshots. Neither changed factory behavior, because the contract already
+made labels and handoff comments the live queue. Each still needed an owner merge, against a
+review limit of three.
+
+**Risk accepted:** Records are no longer reviewed before they land, so a wrong or misleading
+record is visible only to someone who reads the branch. Records are audit evidence, never
+input to a routine, so a bad record cannot change what the factory does. Records also become
+public with no human check for secrets or transcript text, and no CI check runs on
+`factory-log`. Implementation records used to sit in the pull request diff where the reviewer,
+the verifier and the Protected-paths check saw them; now only a link does. GitHub push
+protection still scans pushes for known secret formats, but nothing checks for transcript
+text, so the rule against it in `LOG.md` is the only guard.
+
+Agents push to a branch without a pull request, so immutability rests on the owner's ruleset
+for `refs/heads/factory-log` (no deletion, no non-fast-forward pushes), which was not yet in
+place when this was decided, and on the shell hook. The hook blocks `git push --force` only
+in plain `git push` form, and only when the shell call starts in the main checkout.
+Verification of #247 found many forms that pass it (a force option after another
+argument, a `+` refspec, `--delete`, `--mirror`, `git -C` or `git -c` before `push`, doubled
+whitespace, `gh api` on the ref; `LOG.md` lists them), and that the hook does not run at all
+when a call starts outside the main checkout, including inside a `factory-log` worktree,
+because the hook's path is resolved from the current repository's top level. So the hook
+is not a real guard for this branch; only the ruleset is. `LOG.md` starts every call in the
+main checkout and allows only the exact commands it lists.
+Closing these gaps is a change to the hook and its settings, left to the owner.
+
+When the push to `factory-log` fails twice, the run's record exists only in the run's
+output, so the rule that an `in-progress` issue always has a run record is met only there
+until a human or a later run pushes it.
+
+**Revisit if:** A routine starts reading records as input, a record turns out to have
+carried something that should not be public, or the `factory-log` ruleset is still missing
+at the 2026-12-14 constraint review.
+
+---
+
 ### 2026-12-09 - The shell hook stays a text match; protected files are checked in CI (#90)
 
 **Change:** Before: the only shell-side guard for factory-policy files was the substring check

@@ -11,9 +11,9 @@ stop and ask. Silence is not permission.
 
 The live work queue is the repository's GitHub issues, their `factory:*` labels, and the
 latest `factory-handoff:v1` comment written by triage or spec. The comment carries
-`done_when`, expected files, gate level, and confidence. `docs/factory/QUEUE.md` is an
-auditable snapshot, not a synchronization primitive. An unmerged snapshot must never block
-a later routine from seeing or understanding labeled work.
+`done_when`, expected files, gate level, and confidence. `QUEUE.md` on the `factory-log`
+branch is an auditable snapshot, not a synchronization primitive. A stale or missing
+snapshot must never block a later routine from seeing or understanding labeled work.
 
 ## Non-negotiable rules
 
@@ -96,6 +96,13 @@ the appropriate label and record why.
 
 ## Durable evidence
 
-Every run writes one new file under `docs/factory/runs/`; routines never append to a shared
-log. Use the format in `docs/factory/runs/README.md`. Pull request bodies and GitHub labels
-carry the operational handoff. `QUEUE.md` and `STATE.md` are human-readable snapshots.
+Every run writes one new file under `runs/` on the `factory-log` branch; routines never
+append to a shared log. `factory-log` shares no history with the default branch and is
+never merged into it. Runs push to it directly, without a pull request, and never
+force-push. The record format and the write procedure are in `docs/factory/LOG.md`, which
+stays on the default branch so that changing them still goes through review. Pull request
+bodies and GitHub labels carry the operational handoff. `QUEUE.md` and `STATE.md` on
+`factory-log` are human-readable snapshots.
+
+No run opens a pull request only to add a record or a snapshot. An implementation pull
+request links to its run record on `factory-log` instead of containing it.
