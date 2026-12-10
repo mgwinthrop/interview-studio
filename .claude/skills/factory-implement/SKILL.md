@@ -14,7 +14,7 @@ Batching items is how a single wrong assumption becomes a wide diff nobody can r
 1. Read `docs/factory/CONTRACT.md`, then `docs/factory/CHARTER.md`.
 2. Query GitHub for open issues labeled `factory:ready-to-implement`. The live label is
    authoritative; read the latest `factory-handoff:v1` comment for `done_when`, expected
-   files, gate level, and confidence. `QUEUE.md` is only a snapshot. If the handoff is
+   files, gate level, and confidence. `QUEUE.md` on `factory-log` is only a snapshot. If the handoff is
    missing, duplicated, malformed, or inconsistent with the charter, move the issue to
    `factory:needs-info` and stop. If running locally without GitHub access, stop unless a
    human explicitly selects an item for an interactive run.
@@ -168,7 +168,9 @@ Mark the PR as **draft** if any of these hold:
 
 Then replace the source issue's `factory:in-progress` label with
 `factory:awaiting-review`, link the PR on the issue, and write one unique `implement` run
-record under `docs/factory/runs/`.
+record under `runs/` on the `factory-log` branch, as `docs/factory/LOG.md` describes. Open
+the PR first so the record carries its number, then add a link to the record to the PR body
+with `gh pr edit <n> --body-file <file>`. Do not add the record to the PR itself.
 
 If the run stops after claiming the issue, move it to the correct live state before ending:
 

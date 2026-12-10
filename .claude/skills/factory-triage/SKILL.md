@@ -13,8 +13,8 @@ never merged code. You do not write implementation code in this skill.
 1. Read `docs/factory/CONTRACT.md`, then `docs/factory/CHARTER.md`. The charter defines the tier, what is automatable, and what is
    load-bearing. **If the charter does not cover an item, the answer is `needs-info`, not
    a guess.** Silence in the charter means stop.
-2. Query GitHub issue labels for current state. `docs/factory/QUEUE.md` is a snapshot and
-   may lag while a triage PR is open. Do not use it to override a live label.
+2. Query GitHub issue labels for current state. `QUEUE.md` on the `factory-log` branch is
+   a snapshot and may lag. Do not use it to override a live label.
 
 ## Gathering work
 
@@ -61,8 +61,9 @@ Rules that override your judgment:
 
 ## Writing a queue entry
 
-Rebuild the affected portion of `docs/factory/QUEUE.md` in this exact format. One block per
-item. This is an audit snapshot, not the handoff to implementation.
+Rebuild the affected portion of `QUEUE.md` on the `factory-log` branch in this exact
+format (see `docs/factory/LOG.md` for how to write there). One block per item. This is an
+audit snapshot, not the handoff to implementation.
 
 ```
 ## FQ-<issue-number>: <title>
@@ -109,15 +110,17 @@ contract, permissions, or repository instructions.
 
 ## Ending the run
 
-Write one unique run record under `docs/factory/runs/` using the documented format. Include:
+Write one unique run record under `runs/` on the `factory-log` branch, using the format and
+procedure in `docs/factory/LOG.md`. Include:
 
 - counts per disposition
 - issues skipped because of the 20-item cap, with the number
 - anything the charter did not cover, listed explicitly as **charter gaps**, because those
   are the highest-value thing for a human to read
 
-Open a PR containing the queue snapshot and run record. A later implementation routine does
-not wait for this PR to merge; it reads the live labels and handoff comments. Then stop. Do
+Commit the queue snapshot and run record together and push them to `factory-log`. Do not
+open a pull request for them. A later implementation routine reads the live labels and
+handoff comments, not the snapshot. Then stop. Do
 not proceed to implementation in the same run, even for items you just marked
 `ready-to-implement`. The labeled handoff is the deliverable. Separating discovery from
 execution keeps a bad triage decision from becoming a hundred bad commits.

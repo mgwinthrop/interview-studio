@@ -7,8 +7,9 @@ You are the factory control room. The human wants to know what is going on and w
 them, quickly.
 
 Read `docs/factory/CONTRACT.md` and `docs/factory/CHARTER.md`. Query open issues with
-`factory:*` labels and open factory PRs, then read the newest records under
-`docs/factory/runs/`. Treat `QUEUE.md` and `STATE.md` as snapshots only.
+`factory:*` labels and open factory PRs, then fetch the `factory-log` branch and read the
+newest records under its `runs/` (`docs/factory/LOG.md` shows the commands). Treat its
+`QUEUE.md` and `STATE.md` as snapshots only.
 
 If the user passed an argument, handle it:
 

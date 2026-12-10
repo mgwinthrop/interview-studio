@@ -52,39 +52,54 @@ These records support simple measurements without a separate service: queue age,
 failure rate, verifier rejection rate, time to review, and escaped defects linked back to a
 run or pull request.
 
-A record is never edited after it is pushed. If a later fact matters (for example the pull
-request number of an implementation run), write it in the next record or the pull request
-body. An implementation run that opens its pull request before writing its record puts the
-number in the record; one that writes its record first sets `pull_request: none` and links
-the record from the pull request body.
+A record is never edited after it is pushed. A run that opens a pull request opens it
+first, then writes its record with the pull request number, then adds a link to the record
+to the pull request body (`gh pr edit <n> --body-file <file>`). A run with no pull request
+sets `pull_request: none`. If a later fact matters, write it in the next record or the pull
+request body.
+
+Records and snapshots become visible on GitHub without a human reading them first, and no
+CI check runs on `factory-log`. Never put secrets, transcript text, model output, call
+content or copied issue bodies in them. Link instead.
 
 ## Writing to the log
 
-Use a separate worktree so the run's own checkout is never switched. `$TMPDIR` keeps it
-outside the repository.
+Use a separate worktree, named for the run, so the run's own checkout is never switched and
+a worktree left by an aborted run cannot collide. `$TMPDIR` keeps it outside the repository.
+Run the push from inside the worktree as a plain `git push`: the shell hook recognizes
+force-push options only in that form, not after `git -C <dir>`.
 
 ```sh
 git fetch origin factory-log:refs/remotes/origin/factory-log
-git worktree add --detach "$TMPDIR/factory-log" origin/factory-log
-# write the record with the file-write tool at "$TMPDIR/factory-log/runs/<filename>.md"
-# triage also rebuilds "$TMPDIR/factory-log/QUEUE.md" in the same commit
-git -C "$TMPDIR/factory-log" add runs/<filename>.md QUEUE.md
-git -C "$TMPDIR/factory-log" commit -F <message file outside the repository>
-git -C "$TMPDIR/factory-log" push origin HEAD:refs/heads/factory-log
-git worktree remove "$TMPDIR/factory-log"
+git worktree add --detach "$TMPDIR/factory-log-<run_id>" origin/factory-log
+# write the record with the file-write tool at "$TMPDIR/factory-log-<run_id>/runs/<filename>.md"
+# triage and spec also rebuild "$TMPDIR/factory-log-<run_id>/QUEUE.md" in the same commit
+cd "$TMPDIR/factory-log-<run_id>"
+git add runs/<filename>.md QUEUE.md
+git commit -F <message file outside the repository>
+git push origin HEAD:refs/heads/factory-log
+cd - && git worktree remove "$TMPDIR/factory-log-<run_id>"
 ```
 
 The explicit fetch refspec matters: some clones, including cloud sessions, fetch only the
-default branch.
+default branch, and `git pull` would not update `refs/remotes/origin/factory-log` there.
 
-If the push is rejected as non-fast-forward, another run pushed first:
+If the push is rejected as non-fast-forward, another run pushed first. A run pushes at most
+twice in total:
 
-1. Run `git -C "$TMPDIR/factory-log" pull --rebase origin factory-log` and push once more.
-   Record files never conflict because their names are unique.
-2. If `QUEUE.md` conflicts, abort the rebase, rebuild the affected entries from live labels
-   on top of the new `origin/factory-log`, and push once more.
-3. A second rejection ends the attempt. Report the record in the run's final output and set
-   the run's status to `infrastructure-failed`. Never force-push.
+1. From inside the worktree, run
+   `git fetch origin factory-log:refs/remotes/origin/factory-log`, then
+   `git rebase origin/factory-log`. Record files never conflict because their names are
+   unique.
+2. If `QUEUE.md` conflicts, run `git rebase --abort`, then `git reset --hard origin/factory-log`
+   (this worktree holds only this run's commit), write the record again, rebuild the affected
+   `QUEUE.md` entries from live labels, and commit again.
+3. Push a second time. If that is rejected too, stop trying. Put the full record and the
+   reason in the run's final output, with the status `infrastructure-failed`, so a human or
+   the next run can push it. Never force-push and never push with a `+` refspec.
+
+If `git worktree add` fails because the path exists, a run with the same id was aborted.
+Run `git worktree prune`, then use a new run id.
 
 The commit message ends with the same attribution lines as any other commit.
 
@@ -102,6 +117,15 @@ original history.
 
 ## Protection
 
-The owner keeps a ruleset on `refs/heads/factory-log` that blocks deletion and
-non-fast-forward pushes and requires no pull request. Without it, the "never force-push"
-rule rests on the shell hook alone.
+Immutability is a rule, enforced in three layers, and one of them is not in place yet:
+
+1. **Ruleset (owner action, pending as of 2026-12-10):** a ruleset on `refs/heads/factory-log`
+   that blocks deletion and non-fast-forward pushes and requires no pull request. Until it
+   exists, nothing on GitHub stops a run from rewriting or deleting the branch.
+2. **Shell hook:** `block-merge.sh` blocks `git push --force` and `git push -f` typed as a
+   plain `git push`. It does not see `git -C <dir> push --force`, and it does not see a `+`
+   refspec. That is why the procedure above pushes from inside the worktree and forbids `+`.
+3. **This file and the contract:** never force-push, never edit a pushed record.
+
+`main` keeps the history of every record copied on 2026-12-10, so those are recoverable
+whatever happens to the branch.
