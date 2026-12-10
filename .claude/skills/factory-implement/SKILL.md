@@ -97,9 +97,21 @@ Commit the scoped implementation and test after gates are green, then confirm bo
 index and working tree are clean. The verifier's reversible negative-test proof refuses a
 dirty checkout so it cannot hide or overwrite unrelated work.
 
+## Self-review
+
+When gates are green and the work is committed, run `/code-review` on the branch's diff
+against the base. It applies the review checklist in `CLAUDE.md`.
+
+- Fix each important finding, then re-run gates and commit before going on.
+- A finding you leave in place needs a one-line reason in the PR body's "Self-review"
+  field, for example a false positive or out of scope.
+- Nits are optional. Do not expand scope to fix them.
+- Self-review does not replace verification. Its output is your account of the change, so
+  do not pass it to the verifier.
+
 ## Independent verification
 
-When gates are green, delegate verification to the `factory-verifier` subagent using the
+When gates are green and self-review is done, delegate verification to the `factory-verifier` subagent using the
 Agent tool. Give it the queue item, branch name, and verified base SHA, **not your account
 of what you did.** The verifier reads the diff cold and reaches its own verdict.
 
@@ -132,6 +144,9 @@ done_when: <copied verbatim from the queue>
 ## Gates
 <paste the FACTORY_GATES line verbatim>
 Skipped gates: <list, or "none">
+
+## Self-review
+`/code-review`: <"no findings", or each finding with "fixed" or a one-line reason it was left>
 
 ## Verification
 Verifier verdict: accepted

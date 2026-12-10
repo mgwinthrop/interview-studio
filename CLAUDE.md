@@ -62,6 +62,21 @@ Frontend: `app/session/page.tsx` is the live conversation (its hooks and view; t
 - Avatar states must reflect real connection, pause, interrupt and audio-playback state, not timers, and must respect `prefers-reduced-motion`.
 - `docs/how-it-works.md` lists the "Technology choices". The Claude models, the 300-token reply ceiling (the report call has its own budget of 3072), the speech models and the spoken-reply format are the built-in defaults of settings that are configurable on the Settings page (`docs/settings.md`). The microphone format (16kHz PCM16) and the 40-word voice rule remain fixed. Phase thresholds are not locked: they are per-interviewer settings. The presets default to 2/5/10 cumulative user turns (intro 2, share 3 more, deep dive 5 more), and demo mode ends each phase at its `minTurns`.
 
+## Review checklist
+
+Every review of a diff, by a person, `/code-review`, or the review workflow, checks these. Report a broken item as important, with the file and line.
+
+1. **Data stays where it belongs.** Nothing stores audio or a word list. No log line, error message, usage row or analytics event contains transcript text, model output, keys or tokens (log text only behind `DEBUG_LOG_TEXT`). No new code sends session or call content to a new destination.
+2. **Numbers come from code.** Delivery numbers in a report are computed, never model-written; a model `reading` that quotes a number outside the summary is dropped.
+3. **The prompt keeps its shape.** `VOICE_REMINDER` stays the last text of the system prompt; stored interviewer text (`persona`, `style`, `behaviours`) cannot change phase, tools or session control.
+4. **Session rules hold.** A session leaves `active` exactly once (plus `failed` to `complete` on regenerate); designer and trial sessions write no session, turn or report rows; `session_start` stays `interviewerId` xor `draft`.
+5. **Interrupts stop everything.** Playback flush, one abort signal for the turn's LLM and TTS streams, queued utterances dropped.
+6. **Contracts move together.** A change to WebSocket messages updates the server, the client and `docs/websocket-protocol.md` together; old `format: 1` reports still load.
+7. **Owner scoping.** Every new query filters by `ownerId`; another owner's id returns 404, not 403.
+8. **Tests can fail.** A new or changed behavior has a test that fails without the change. Existing tests are not weakened to pass.
+9. **Protected paths.** Changes to `.claude/`, `.factory/`, `.agents/`, `.codex/`, `.github/`, `AGENTS.md`, `CLAUDE.md`, the charter or the root `package.json` are owner-requested in the pull request and called out in its body.
+10. **Nothing private is committed.** No credentials, `.env` files, databases, transcripts or deployment identifiers.
+
 ---
 
 # Factory rules
