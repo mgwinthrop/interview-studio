@@ -58,11 +58,13 @@ Agents push to a branch without a pull request, so immutability rests on the own
 for `refs/heads/factory-log` (no deletion, no non-fast-forward pushes), which was not yet in
 place when this was decided, and on the shell hook. The hook blocks `git push --force` only
 in plain `git push` form, and only when the shell call starts in the main checkout.
-Verification of #247 found that a force option after the remote or refspec,
-`git -C <dir> push --force`, a `+` refspec and branch deletion all pass it, and that the hook
-does not run at all when a call starts inside a worktree of `factory-log`, because the hook's
-path is resolved from the current repository's top level. `LOG.md` therefore starts every
-call in the main checkout, avoids `-C`, and forbids force options and `+` anywhere.
+Verification of #247 found many forms that pass it (a force option after another
+argument, a `+` refspec, `--delete`, `--mirror`, `git -C` or `git -c` before `push`, doubled
+whitespace, `gh api` on the ref; `LOG.md` lists them), and that the hook does not run at all
+when a call starts outside the main checkout, including inside a `factory-log` worktree,
+because the hook's path is resolved from the current repository's top level. So the hook
+is not a real guard for this branch; only the ruleset is. `LOG.md` starts every call in the
+main checkout and allows only the exact commands it lists.
 Closing these gaps is a change to the hook and its settings, left to the owner.
 
 When the push to `factory-log` fails twice, the run's record exists only in the run's

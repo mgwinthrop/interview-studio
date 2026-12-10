@@ -159,7 +159,7 @@ Verifier verdict: accepted
 <anything in scope you deliberately left out, or "nothing">
 
 ## Run record
-<link to the record on factory-log, added with `gh pr edit` after the record is pushed>
+<"pending" when the PR is opened; replaced with the link to the record on factory-log once it is pushed>
 ```
 
 Mark the PR as **draft** if any of these hold:
@@ -173,7 +173,8 @@ Then replace the source issue's `factory:in-progress` label with
 `factory:awaiting-review`, link the PR on the issue, and write one unique `implement` run
 record under `runs/` on the `factory-log` branch, as `docs/factory/LOG.md` describes. Open
 the PR first so the record carries its number, then add a link to the record to the PR body
-with `gh pr edit <n> --body-file <file>`. Do not add the record to the PR itself.
+with `gh pr edit <n> --body-file <file>` (or the REST form in `docs/factory/LOG.md` where
+GraphQL is refused). Do not add the record to the PR itself.
 
 If the run stops after claiming the issue, move it to the correct live state before ending:
 
