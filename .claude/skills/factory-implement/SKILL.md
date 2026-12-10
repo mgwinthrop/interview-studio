@@ -157,6 +157,9 @@ Verifier verdict: accepted
 
 ## Not done
 <anything in scope you deliberately left out, or "nothing">
+
+## Run record
+<link to the record on factory-log, added with `gh pr edit` after the record is pushed>
 ```
 
 Mark the PR as **draft** if any of these hold:

@@ -34,9 +34,11 @@ to merge. After: records, `QUEUE.md` and `STATE.md` live on `factory-log`, a bra
 shared history that is never merged into the default branch. Runs push to it directly with no
 pull request and never force-push. The record format and the write procedure moved to
 `docs/factory/LOG.md` on the default branch, so changing them still needs review. The 70
-existing records, `STATE.md` and `QUEUE.md` were copied unchanged, plus the #245 triage record
-and snapshot entry from the unmerged #246; `runs/README.md` became a pointer to `LOG.md`. The
-default branch's history keeps the originals.
+existing records and `STATE.md` were copied unchanged, and the default branch's history keeps
+them. `QUEUE.md` was copied with the FQ-245 entry added, and the #245 triage record was added;
+both came from the unmerged #246 and were never on the default branch. `runs/README.md` became
+a pointer to `LOG.md`. The first commit on `factory-log` and its `README.md` describe the copy
+as "unchanged", which overstates it; `LOG.md` has the accurate account.
 
 **Evidence:** Triage and spec runs on 2026-12-09 and 2026-12-10 opened PRs #235 and #246 only
 to add records and snapshots. Neither changed factory behavior, because the contract already
@@ -55,9 +57,16 @@ text, so the rule against it in `LOG.md` is the only guard.
 Agents push to a branch without a pull request, so immutability rests on the owner's ruleset
 for `refs/heads/factory-log` (no deletion, no non-fast-forward pushes), which was not yet in
 place when this was decided, and on the shell hook. The hook blocks `git push --force` only
-in plain `git push` form: verification of #247 found that `git -C <dir> push --force` and a
-`+` refspec pass it. `LOG.md` pushes from inside the worktree so the hook applies, and forbids
-`+`. Closing the hook gap is a protected-path change left to the owner.
+in plain `git push` form, and only when the shell call starts in the main checkout.
+Verification of #247 found that `git -C <dir> push --force`, a `+` refspec and branch
+deletion pass it, and that the hook does not run at all when a call starts inside a worktree
+of `factory-log`, because the hook's path is resolved from the current repository's top
+level. `LOG.md` therefore starts every call in the main checkout, avoids `-C` and forbids `+`.
+Closing these gaps is a change to the hook and its settings, left to the owner.
+
+When the push to `factory-log` fails twice, the run's record exists only in the run's
+output, so the rule that an `in-progress` issue always has a run record is met only there
+until a human or a later run pushes it.
 
 **Revisit if:** A routine starts reading records as input, a record turns out to have
 carried something that should not be public, or the `factory-log` ruleset is still missing
