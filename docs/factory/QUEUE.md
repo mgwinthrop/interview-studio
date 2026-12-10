@@ -24,6 +24,84 @@ The corresponding live labels use the `factory:` prefix, for example
 
 ---
 
+## Added by triage run `2026-12-10T130000Z-triage-run`
+
+Triaged #239–#244, the contributor and review issues filed on 2026-12-10. Not triaged: #234 (tracking issue). #237 was filed and implemented interactively (draft PR #238), so it went straight to awaiting-review.
+
+## FQ-239: Run factory routines as the Claude GitHub App so agent pull requests are not authored by the owner
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/239
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: factory skills under .claude/skills/**, .github/workflows/** (owner edits)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:factory. Agents to open pull requests as claude[bot] via the Claude Code GitHub Action. Credential choice is the owner's.
+
+## FQ-240: Add CODEOWNERS and tighten the Main ruleset once agents have their own identity
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/240
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: .github/CODEOWNERS; Main ruleset settings (owner action)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:factory. Blocked on #239. Required code-owner review before then would block every protected-path change.
+
+## FQ-241: Set up automatic Claude review on pull requests (GitHub Action, Max subscription)
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/241
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: .github/workflows/** (created by /install-github-app); repository secret (owner action)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: high
+- notes: kind:factory. Blocked on the owner running /install-github-app (review workflow only, Max subscription token). Best after #237 merges.
+
+## FQ-242: Add a dev container so the gates are green on any machine
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/242
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: .devcontainer/** (new), docs/getting-started.md, docs/contributing.md
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Dependency choices (base image, engine prefetch, browser install) are the owner's; done-when needs a network-enabled build.
+
+## FQ-243: Update the contributing guide for human contributors and keep CI fork-safe
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/243
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: docs/contributing.md, factory skills (owner edit), a pull_request_target check (overlaps #203)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec
+- confidence: medium
+- notes: kind:enabling. Docs alone would be automatable; the skill change and the check are load-bearing.
+
+## FQ-244: Decide how outside contributions are licensed (CLA, DCO or MIT only)
+- disposition: needs-info
+- source: https://github.com/mgwinthrop/interview-studio/issues/244
+- last_triaged: 2026-12-10
+- repro: not-attempted (process or tooling change, nothing to reproduce)
+- files_expected: docs/factory/DECISIONS.md, docs/contributing.md, possibly a CLA or DCO check
+- load_bearing: false
+- gate_level: fast
+- done_when: answer the question on the issue, then re-triage
+- confidence: high
+- notes: kind:enabling. Question: CLA, DCO sign-off or MIT only for outside contributions? Owner decision; worth a short legal check first.
+
+---
+
 ## Added by triage run `2026-12-09T233739Z-triage-run`
 
 Triaged the remaining 17 untriaged open issues: #203–#213 and #80, #84, #90, #155, #156, #157. Not triaged: #234 (tracking issue, not a work item). Plan: #234.
