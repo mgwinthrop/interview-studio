@@ -50,6 +50,6 @@ For real conversations, put `ANTHROPIC_API_KEY` and `ELEVENLABS_API_KEY` in `app
 
 ## Docs
 
-[Getting started](docs/getting-started.md) · [How it works](docs/how-it-works.md) · [Interviewers](docs/interviewers.md) · [Reports](docs/reports.md) · [Operations](docs/operations.md) · [Settings](docs/settings.md) · [Usage](docs/usage.md) · [Calls and privacy](docs/calls-and-privacy.md) · [WebSocket protocol](docs/websocket-protocol.md) · [Contributing](docs/contributing.md)
+[Getting started](docs/getting-started.md) · [How it works](docs/how-it-works.md) · [Interviewers](docs/interviewers.md) · [Reports](docs/reports.md) · [Operations](docs/operations.md) · [Settings](docs/settings.md) · [Usage](docs/usage.md) · [Calls and privacy](docs/calls-and-privacy.md) · [WebSocket protocol](docs/websocket-protocol.md) · [Contributing](docs/contributing.md) · [Architecture decisions](docs/adr/README.md)
 
  Released under the [MIT License](LICENSE).
