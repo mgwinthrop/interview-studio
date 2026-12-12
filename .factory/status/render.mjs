@@ -9,7 +9,7 @@ export const CSP =
 
 const MAX_TEXT = 120;
 // Control characters, and bidirectional marks and overrides that can disguise text.
-const UNSAFE_CHARS = /[\u0000-\u001f\u007f‎‏‪-‮⁦-⁩]/g;
+const UNSAFE_CHARS = /[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
 const REPO_PATTERN = /^[A-Za-z0-9-]+\/[A-Za-z0-9._-]+$/;
 
 /** Removes control and bidirectional characters and limits length. */

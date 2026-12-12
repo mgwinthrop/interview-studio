@@ -8,7 +8,7 @@ const HOSTILE = [
   '<script>alert(1)</script>',
   '"><img src=x onerror=alert(1)>',
   "javascript:alert('x')",
-  'Approve ‮gnp.exe‬ now',
+  'Approve \u202egnp.exe\u202c now',
 ];
 const model = (over = {}) => ({ builtAt: new Date('2026-12-12T10:00:00Z'), repo: REPO, telemetryUrl: null, ...over });
 
@@ -19,12 +19,12 @@ test('hostile titles never appear unescaped', () => {
     assert.ok(html.startsWith(open) && html.endsWith('</a>'), html);
     const label = html.slice(open.length, -'</a>'.length);
     assert.doesNotMatch(label, /[<>"']/, `label is fully escaped: ${title}`);
-    assert.doesNotMatch(label, /[‪-‮⁦-⁩]/, 'bidi controls are stripped');
+    assert.doesNotMatch(label, /[\u202a-\u202e\u2066-\u2069]/, 'bidi controls are stripped');
   }
 });
 
 test('cleanText removes control characters and limits length', () => {
-  assert.equal(cleanText('a\u0000b\nc‏d'), 'ab cd');
+  assert.equal(cleanText('a\u0000b\nc\u200fd'), 'ab cd');
   assert.equal(cleanText('x'.repeat(500)).length, 120);
 });
 
@@ -42,15 +42,17 @@ function hrefs(html) {
   return [...html.matchAll(/\shref="([^"]*)"/g)].map((m) => m[1]);
 }
 
-test('every href on the page is a GitHub URL, a same-site asset or the telemetry link', () => {
+test('every href on the page is one of the expected links', () => {
   const telemetry = 'https://grafana.example/d/factory';
+  const allowed = new Set([
+    'assets/style.css',
+    'https://github.com/mgwinthrop/interview-studio',
+    'https://github.com/mgwinthrop/interview-studio/tree/main/docs/factory',
+    telemetry,
+  ]);
   for (const html of [renderPage(model()), renderPage(model({ telemetryUrl: telemetry }))]) {
-    for (const href of hrefs(html)) {
-      assert.ok(
-        href.startsWith('https://github.com/mgwinthrop/interview-studio') || href === 'assets/style.css' || href === telemetry,
-        `unexpected href ${href}`,
-      );
-    }
+    for (const href of hrefs(html)) assert.ok(allowed.has(href), `unexpected href ${href}`);
+    assert.doesNotMatch(html, /\son[a-z]+=/i, 'no event handler attributes');
   }
   assert.ok(hrefs(renderPage(model({ telemetryUrl: telemetry }))).includes(telemetry));
   assert.match(renderPage(model({ telemetryUrl: 'javascript:alert(1)' })), /telemetry is not set up/);
@@ -58,8 +60,11 @@ test('every href on the page is a GitHub URL, a same-site asset or the telemetry
 
 test('the page has the CSP meta tag, no inline script, no inline style and no handlers', () => {
   const html = renderPage(model());
-  assert.ok(html.includes(`<meta http-equiv="Content-Security-Policy" content="${CSP.replace(/'/g, '&#39;')}">`));
-  assert.match(CSP, /script-src 'self'/);
+  // Pinned to the spec (03-design.md), not to the CSP constant, so a weakened policy fails.
+  const SPEC_CSP = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'";
+  assert.equal(CSP, SPEC_CSP);
+  assert.ok(html.includes(`<meta http-equiv="Content-Security-Policy" content="${SPEC_CSP.replace(/'/g, '&#39;')}">`));
+  assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link'), 'CSP comes before the assets');
   for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
     assert.match(attrs, /src="assets\/stale\.js"/);
     assert.equal(body.trim(), '', 'no inline script');
