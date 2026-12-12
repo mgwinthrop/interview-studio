@@ -65,12 +65,10 @@ test('the page has the CSP meta tag, no inline script, no inline style and no ha
   assert.equal(CSP, SPEC_CSP);
   assert.ok(html.includes(`<meta http-equiv="Content-Security-Policy" content="${SPEC_CSP.replace(/'/g, '&#39;')}">`));
   assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link'), 'CSP comes before the assets');
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
-  assert.equal(scripts.length, (html.match(/<script\b/gi) ?? []).length, 'every script tag is closed');
-  for (const [, attrs, body] of scripts) {
-    assert.match(attrs, /src="assets\/stale\.js"/);
-    assert.equal(body.trim(), '', 'no inline script');
-  }
+  // Exactly one script element, the same-origin stale check, with nothing inside it.
+  const lower = html.toLowerCase();
+  assert.equal(lower.split('<script').length - 1, 1, 'one script tag');
+  assert.ok(html.includes('<script src="assets/stale.js" defer></script>'), 'no inline script');
   assert.doesNotMatch(html, /\sstyle=|<style/i);
   assert.doesNotMatch(html, /\son[a-z]+=/i);
   assert.match(html, /<meta name="factory-built-at" content="2026-12-12T10:00:00.000Z">/);
