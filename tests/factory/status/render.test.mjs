@@ -54,7 +54,7 @@ test('every href on the page is one of the expected links', () => {
     for (const href of hrefs(html)) assert.ok(allowed.has(href), `unexpected href ${href}`);
     assert.doesNotMatch(html, /\son[a-z]+=/i, 'no event handler attributes');
   }
-  assert.ok(hrefs(renderPage(model({ telemetryUrl: telemetry }))).includes(telemetry));
+  assert.ok(hrefs(renderPage(model({ telemetryUrl: telemetry }))).some((href) => href === telemetry));
   assert.match(renderPage(model({ telemetryUrl: 'javascript:alert(1)' })), /telemetry is not set up/);
 });
 
@@ -65,11 +65,13 @@ test('the page has the CSP meta tag, no inline script, no inline style and no ha
   assert.equal(CSP, SPEC_CSP);
   assert.ok(html.includes(`<meta http-equiv="Content-Security-Policy" content="${SPEC_CSP.replace(/'/g, '&#39;')}">`));
   assert.ok(html.indexOf('Content-Security-Policy') < html.indexOf('<link'), 'CSP comes before the assets');
-  for (const [, attrs, body] of html.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/g)) {
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
+  assert.equal(scripts.length, (html.match(/<script\b/gi) ?? []).length, 'every script tag is closed');
+  for (const [, attrs, body] of scripts) {
     assert.match(attrs, /src="assets\/stale\.js"/);
     assert.equal(body.trim(), '', 'no inline script');
   }
-  assert.doesNotMatch(html, /\sstyle=|<style/);
+  assert.doesNotMatch(html, /\sstyle=|<style/i);
   assert.doesNotMatch(html, /\son[a-z]+=/i);
   assert.match(html, /<meta name="factory-built-at" content="2026-12-12T10:00:00.000Z">/);
   assert.match(html, /id="stale-banner"[^>]*hidden/);
