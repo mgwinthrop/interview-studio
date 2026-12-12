@@ -17,6 +17,7 @@ Backend (`apps/backend`):
 - `npm test` — vitest unit tests plus the keyless end-to-end conversation test (`src/__tests__/conversation.test.ts`, mock providers, temp SQLite DB; no keys or running server) (also `npm test` at repo root); single file: `npx vitest run src/__tests__/orchestrator.test.ts`; single test: `npx vitest run -t "name"`
 - `npm run test:integration` — opt-in run of a real session against real providers over WebSocket with an LLM judge. Needs the backend already running with `PROFILE=cloud` and real API keys (also `ANTHROPIC_API_KEY` in the test's environment for the judge); sets `INTEGRATION_TEST=1`; `TEST_WS_URL` overrides the default `ws://localhost:3001`. Excluded from `npm test`.
 - `npm run build` — `tsc`
+- `npm run lint` — ESLint (recommended rules; rules with pre-existing violations warn, see `eslint.config.mjs`). Both apps' configs apply the test-quality rules in `.factory/eslint/test-quality.mjs` to test files
 
 Frontend (`apps/frontend`): `npm run dev` (port 3000), `npm run lint`, `npm run build`, `npm test` (vitest unit tests for the pure logic under `app/`, in `tests/unit/`), `npm run test:e2e` (Playwright smoke tests in `e2e/` against the mock backend and a production build, with a fake microphone; needs `npx playwright install chromium` once and ports 3000 and 3001 free). Real microphone speech is not automated.
 
