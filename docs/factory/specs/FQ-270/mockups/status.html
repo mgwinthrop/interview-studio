@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interview Studio factory status (mockup)</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #fff; --ink: #16181d; --muted: #5b6270; --line: #e3e6eb;
+    --accent: #2563eb; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #0f1115; --card: #171a21; --ink: #e8eaee; --muted: #9aa1ad; --line: #2a2f3a;
+      --accent: #6ea0ff; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--bg); color: var(--ink); }
+  main { max-width: 720px; margin: 0 auto; padding: 16px 14px 40px; }
+  .note { font-size: 12px; color: var(--muted); border: 1px dashed var(--line);
+    padding: 6px 10px; border-radius: 8px; margin-bottom: 12px; }
+  header h1 { font-size: 20px; margin: 0 0 2px; }
+  header p { margin: 0 0 14px; color: var(--muted); font-size: 13px; }
+  .banner { background: color-mix(in srgb, var(--bad) 12%, transparent); color: var(--bad);
+    border: 1px solid color-mix(in srgb, var(--bad) 35%, transparent); border-radius: 10px;
+    padding: 8px 12px; font-size: 13px; margin-bottom: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 14px; margin-bottom: 12px; }
+  h2 { font-size: 15px; margin: 0 0 10px; display: flex; justify-content: space-between;
+    align-items: baseline; gap: 8px; }
+  h2 small { font-weight: 400; color: var(--muted); font-size: 12px; }
+  .meter { display: flex; gap: 4px; margin: 4px 0 12px; }
+  .meter span { flex: 1; height: 10px; border-radius: 3px; background: var(--line); }
+  .meter span.on { background: var(--warn); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0;
+    border-top: 1px solid var(--line); font-size: 14px; }
+  li:first-child { border-top: 0; }
+  a { color: var(--accent); text-decoration: none; }
+  .tag { font-size: 11px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--line);
+    color: var(--muted); white-space: nowrap; }
+  .age { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .old { color: var(--warn); }
+  .big { font-size: 32px; font-weight: 650; line-height: 1; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 70px; margin-top: 10px; }
+  .bars div { flex: 1; background: var(--accent); border-radius: 4px 4px 0 0; position: relative; }
+  .bars div.cur { opacity: .5; }
+  .bars + .lbl { display: flex; gap: 8px; font-size: 11px; color: var(--muted); }
+  .bars + .lbl span { flex: 1; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 6px 4px; border-top: 1px solid var(--line); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 500; border-top: 0; }
+  .g { color: var(--ok); } .w { color: var(--warn); } .r { color: var(--bad); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 10px; }
+  .kpi b { display: block; font-size: 20px; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  footer { font-size: 12px; color: var(--muted); text-align: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <div class="note">Mockup for FQ-270 gate 1. All numbers and items are illustrative.</div>
+
+  <header>
+    <h1>Factory status</h1>
+    <p>mgwinthrop/interview-studio · Updated 14:05 UTC, 12 min ago · Read-only</p>
+  </header>
+
+  <div class="banner" hidden>Refresh failed at 15:05 UTC. Numbers below are from 14:05 UTC.</div>
+
+  <section>
+    <h2>Waiting on you <small>review queue 2 of 3</small></h2>
+    <div class="meter"><span class="on"></span><span class="on"></span><span></span></div>
+    <ul>
+      <li><a href="#">PR #238 Review checklist and self-review step</a>
+        <span><span class="tag">protected paths</span> <span class="age old">2d</span></span></li>
+      <li><a href="#">PR #236 Protected-paths check</a><span class="age">1d</span></li>
+      <li><a href="#">Run implement-247 stopped: human needed</a><span class="age">6h</span></li>
+      <li><a href="#">#270 Factory status page</a><span><span class="tag">ready to spec</span></span></li>
+      <li><a href="#">#244 Contribution licensing</a><span><span class="tag">your decision</span></span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>User-facing changes shipped <small>per week</small></h2>
+    <div class="big">3 <span style="font-size:14px;font-weight:400;color:var(--muted)">this week so far</span></div>
+    <div class="bars">
+      <div style="height:40%"></div><div style="height:70%"></div><div style="height:55%"></div>
+      <div style="height:85%"></div><div style="height:60%"></div><div class="cur" style="height:45%"></div>
+    </div>
+    <div class="lbl"><span>Nov 2</span><span>Nov 9</span><span>Nov 16</span><span>Nov 23</span><span>Nov 30</span><span>Dec 7</span></div>
+  </section>
+
+  <section>
+    <h2>Flow <small>claim to merge: median 1.4d, slowest 6d</small></h2>
+    <table>
+      <tr><th>State</th><th>Items</th><th>Oldest</th></tr>
+      <tr><td><a href="#">Ready to implement</a></td><td>4</td><td>3d</td></tr>
+      <tr><td><a href="#">In progress</a></td><td>1</td><td>5h</td></tr>
+      <tr><td><a href="#">Awaiting review</a></td><td>2</td><td class="w">2d</td></tr>
+      <tr><td><a href="#">Ready to spec</a></td><td>6</td><td>9d</td></tr>
+      <tr><td><a href="#">Needs info</a></td><td>1</td><td>4d</td></tr>
+      <tr><td><a href="#">Waiting on dependency</a></td><td>3</td><td>12d</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>Run outcomes <small>last 14 days</small></h2>
+    <table>
+      <tr><th>Stage</th><th>Runs</th><th>OK</th><th>Stopped</th><th>Env. failure</th></tr>
+      <tr><td>Triage</td><td>9</td><td class="g">9</td><td>0</td><td>0</td></tr>
+      <tr><td>Implement</td><td>7</td><td class="g">3</td><td class="w">2</td><td class="r">2</td></tr>
+      <tr><td>Verify</td><td>4</td><td class="g">3</td><td class="w">1</td><td>0</td></tr>
+      <tr><td>Monitor</td><td>5</td><td class="g">5</td><td>0</td><td>0</td></tr>
+    </table>
+    <p style="font-size:12px;color:var(--muted);margin:8px 0 0">Env. failure: gates could not run (for example, a missing browser or download). Gate results are listed in each run record.</p>
+  </section>
+
+  <section>
+    <h2>Stuck <small>claimed, no pull request after 24h</small></h2>
+    <ul>
+      <li><a href="#">#242 Dev container</a><span class="age old">31h</span></li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Quality and guardrails <small>last 30 days</small></h2>
+    <div class="grid">
+      <div class="kpi"><b>1 of 6</b><span>verifier rejected</span></div>
+      <div class="kpi"><b>2</b><span>PRs reworked after review</span></div>
+      <div class="kpi"><b>0</b><span>factory PRs reverted</span></div>
+      <div class="kpi"><b>3</b><span>protected-path checks fired</span></div>
+    </div>
+  </section>
+
+  <footer>
+    Cost and usage: <a href="#">telemetry dashboard</a> · Every number links to its source ·
+    Built from GitHub labels, pull requests and run records
+  </footer>
+</main>
+</body>
+</html>
