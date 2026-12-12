@@ -112,6 +112,18 @@ Triaged #239–#244, the contributor and review issues filed on 2026-12-10. Not 
 - confidence: medium
 - notes: kind:user-facing. Touches `interviewer/prompt.ts` and `interviewer/schema.ts` (both LOAD_BEARING); likely over the line limit. Part of the multi-user minimum for #232; spec them together. Open spec questions: stop-phrase matching in code vs. a UI control only, and whether trust signals touch the session core (also LOAD_BEARING under FQ-108).
 
+## FQ-269: Spike: expert interview that produces a confirmed agent context pack
+- disposition: ready-to-spec
+- source: https://github.com/mgwinthrop/interview-studio/issues/269
+- last_triaged: 2026-12-12
+- repro: not-attempted (spike, nothing to reproduce)
+- files_expected: decided at spec (likely a new preset under apps/backend/src/interviewer/presets/, a pack generator, a frontend review screen, a run write-up under docs/)
+- load_bearing: true
+- gate_level: deep
+- done_when: decided at spec (draft conditions in the issue body)
+- confidence: medium
+- notes: kind:user-facing. A spike: the spec must say what may merge to main. Open questions: pack format, storing the expert's accept, edit and reject decisions without committing transcript text, and the agent task set to measure. Depends on the Context, Judgment and Direction goal set (#231 amendment); does not wait for #232 or #245.
+
 ---
 
 ## Added by triage run `2026-12-09T233739Z-triage-run`
