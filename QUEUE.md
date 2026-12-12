@@ -24,6 +24,70 @@ The corresponding live labels use the `factory:` prefix, for example
 
 ---
 
+## Added by spec run `2026-12-12T163137Z-spec-270`
+
+FQ-270 (factory status page) spec approved by the owner, all four gates, 2026-12-12; spec PR #276. Five slices, all touching protected paths, so all are `wait-to-implement` and interactive only.
+
+## FQ-271: Factory status page S0: tracer bullet, empty page deployed end to end
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/271
+- last_triaged: 2026-12-12
+- blocked_on: owner-requested interactive session (protected paths); Pages source set to GitHub Actions
+- files_expected: see the issue's handoff comment and `docs/factory/specs/FQ-270/04-slices.md`
+- load_bearing: true
+- gate_level: deep
+- done_when: in the issue's handoff comment
+- confidence: high
+- notes: kind:factory. Estimated ~380 changed lines including tests.
+
+## FQ-272: Factory status page S1: run outcomes from the run records
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/272
+- last_triaged: 2026-12-12
+- blocked_on: owner-requested interactive session (protected paths); #247 merged; #271 merged
+- files_expected: see the issue's handoff comment and `docs/factory/specs/FQ-270/04-slices.md`
+- load_bearing: true
+- gate_level: deep
+- done_when: in the issue's handoff comment
+- confidence: high
+- notes: kind:factory. Estimated ~330 changed lines including tests.
+
+## FQ-273: Factory status page S2: waiting on you and the review queue
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/273
+- last_triaged: 2026-12-12
+- blocked_on: owner-requested interactive session (protected paths); #272 merged
+- files_expected: see the issue's handoff comment and `docs/factory/specs/FQ-270/04-slices.md`
+- load_bearing: true
+- gate_level: deep
+- done_when: in the issue's handoff comment
+- confidence: high
+- notes: kind:factory. Estimated ~360 changed lines including tests.
+
+## FQ-274: Factory status page S3: flow and stuck work
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/274
+- last_triaged: 2026-12-12
+- blocked_on: owner-requested interactive session (protected paths); #273 merged
+- files_expected: see the issue's handoff comment and `docs/factory/specs/FQ-270/04-slices.md`
+- load_bearing: true
+- gate_level: deep
+- done_when: in the issue's handoff comment
+- confidence: medium
+- notes: kind:factory. Estimated ~260 changed lines including tests.
+
+## FQ-275: Factory status page S4: shipped per week, and the docs
+- disposition: wait-to-implement
+- source: https://github.com/mgwinthrop/interview-studio/issues/275
+- last_triaged: 2026-12-12
+- blocked_on: owner-requested interactive session (protected paths); #274 merged
+- files_expected: see the issue's handoff comment and `docs/factory/specs/FQ-270/04-slices.md`
+- load_bearing: true
+- gate_level: deep
+- done_when: in the issue's handoff comment
+- confidence: medium
+- notes: kind:factory. Estimated ~380 changed lines including tests.
+
 ## Added by triage run `2026-12-10T130000Z-triage-run`
 
 Triaged #239–#244, the contributor and review issues filed on 2026-12-10. Not triaged: #234 (tracking issue). #237 was filed and implemented interactively (draft PR #238), so it went straight to awaiting-review.
