@@ -213,18 +213,14 @@ if [ "$LEVEL" = "deep" ]; then
       ;;
   esac
 
-  # Architecture rules: plain grep assertions are enough to start and are
-  # impossible for an agent to argue with. Add your own below.
-  printf '\n=== gate: architecture ===\n'
-  ARCH_FAIL=0
-  # Example rule: nothing outside src/db may import the raw database client.
-  # if grep -rn "from '.*db/client'" src --include='*.ts' | grep -v '^src/db/'; then
-  #   c_red "architecture: db/client imported outside src/db"; ARCH_FAIL=1
-  # fi
-  if [ "$ARCH_FAIL" -eq 0 ]; then
-    c_green "PASS  architecture"; PASSED=$((PASSED + 1))
+  # Architecture rules live in .factory/scripts/architecture.mjs: load-bearing boundaries
+  # (database client, WebSocket server and client, microphone, no cross-app imports). The
+  # script self-tests every rule first, so a rule that stopped matching fails instead of
+  # passing. Without the script the gate is skipped, which is MISCONFIGURED when required.
+  if [ -f .factory/scripts/architecture.mjs ]; then
+    run architecture node .factory/scripts/architecture.mjs
   else
-    c_red   "FAIL  architecture"; FAILED=$((FAILED + 1)); FAILING="${FAILING}${FAILING:+,}architecture"
+    skip architecture "no .factory/scripts/architecture.mjs"
   fi
 fi
 
