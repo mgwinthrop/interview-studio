@@ -76,12 +76,15 @@ testable, and small enough to review in one sitting.
 Once approved, create or update one GitHub issue per slice and apply
 `factory:ready-to-implement`. Create or update its `factory-handoff:v1` comment with the
 approved `done_when`, expected files, gate level, and confidence. Also write each slice into
-the `QUEUE.md` snapshot. The issue label and comment are the handoff back to the unattended
+the `QUEUE.md` snapshot on the `factory-log` branch. The issue label and comment are the handoff back to the unattended
 part of the factory.
 
 **STOP. Ask for approval before writing the queue entries.**
 
-After the approved handoff, write a unique `spec` run record under `docs/factory/runs/`.
+After the approved handoff, write a unique `spec` run record under `runs/` on the
+`factory-log` branch, with the snapshot change in the same commit, as `docs/factory/LOG.md`
+describes. Spec documents under `docs/factory/specs/` are policy and still go through a
+pull request.
 
 ## Status file
 

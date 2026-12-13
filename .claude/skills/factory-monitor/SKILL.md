@@ -34,7 +34,7 @@ can decide whether they should become required.
 Group by severity. Do not file an issue per transitive dependency; that is noise that
 trains people to ignore the sweep.
 
-**4. Queue staleness.** Query live GitHub labels and issue timestamps. Use `QUEUE.md` only
+**4. Queue staleness.** Query live GitHub labels and issue timestamps. Use `QUEUE.md` on `factory-log` only
 as supporting history:
    - `in-progress` with no new commit or run record for 2 hours → flag the deterministic
      claim branch for human recovery; do not delete or take it over automatically
@@ -79,7 +79,8 @@ two conditions mean the factory should stop producing, and the severity should s
 
 ## Report
 
-Write one unique `monitor` run record under `docs/factory/runs/`:
+Write one unique `monitor` run record under `runs/` on the `factory-log` branch, as
+`docs/factory/LOG.md` describes:
 
 - one line per finding with its issue link
 - the current queue depth by disposition
