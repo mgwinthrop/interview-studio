@@ -50,6 +50,14 @@ export function useVAD({ sendMessage, aiSpeaking, onSpeechSent, onInterrupt, get
   // Bumped by every pauseMic and resumeMic: a reopen whose number is no longer current is stale
   // (a pause or a newer resume happened while it was opening), like a stale start generation.
   const resumeSeqRef = useRef(0);
+  // FQ-86: hearing and hearingAttempt as they were before the reopen still in flight, or null when
+  // none is. A Pause that makes that reopen stale puts them back, so a deliberate pause never
+  // leaves "starting" behind, and the next Resume moves hearing to "starting" again.
+  const hearingRef = useRef(hearing);
+  useEffect(() => { hearingRef.current = hearing; }, [hearing]);
+  const hearingAttemptRef = useRef(hearingAttempt);
+  useEffect(() => { hearingAttemptRef.current = hearingAttempt; }, [hearingAttempt]);
+  const beforeReopenRef = useRef<{ hearing: Hearing; attempt: "start" | "resume" } | null>(null);
   const vadRef = useRef<Awaited<ReturnType<typeof MicVAD.new>> | null>(null);
   // Start generation: each startMic takes a new one, and stopMic/unmount bump it. A VAD whose
   // generation is no longer current is stale: its callbacks do nothing, and if it finishes
@@ -259,6 +267,7 @@ export function useVAD({ sendMessage, aiSpeaking, onSpeechSent, onInterrupt, get
     vadRef.current = null;
     if (TEST_SEAMS_ENABLED) registerVadSeam(null);
     pausedRef.current = false;
+    beforeReopenRef.current = null;
     setMicActive(false);
     setHearing("off");
     setMicFallback(null);
@@ -267,6 +276,12 @@ export function useVAD({ sendMessage, aiSpeaking, onSpeechSent, onInterrupt, get
   const pauseMic = useCallback(() => {
     pausedRef.current = true;
     resumeSeqRef.current++; // a reopen still in flight is now stale
+    const before = beforeReopenRef.current;
+    beforeReopenRef.current = null;
+    if (before) {
+      setHearing(before.hearing);
+      setHearingAttempt(before.attempt);
+    }
     vadRef.current?.pause().catch(() => {});
   }, []);
 
@@ -281,12 +296,18 @@ export function useVAD({ sendMessage, aiSpeaking, onSpeechSent, onInterrupt, get
     const gen = genRef.current;
     const seq = ++resumeSeqRef.current;
     const current = () => gen === genRef.current && seq === resumeSeqRef.current;
+    beforeReopenRef.current = { hearing: hearingRef.current, attempt: hearingAttemptRef.current };
     setHearing("starting");
     setHearingAttempt("resume");
     vad.start().then(
-      () => { if (current()) setHearing("ready"); },
+      () => {
+        if (!current()) return;
+        beforeReopenRef.current = null;
+        setHearing("ready");
+      },
       (err: unknown) => {
         if (!current()) return;
+        beforeReopenRef.current = null;
         console.warn("Microphone reopen failed:", err instanceof Error ? err.name : "unknown");
         setMicFallback(null);
         setHearing("failed");
