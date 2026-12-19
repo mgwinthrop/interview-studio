@@ -64,6 +64,13 @@ async function flush(): Promise<void> {
   await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
 }
 
+function deferred<T>() {
+  let resolve!: (v: T) => void;
+  let reject!: (e: unknown) => void;
+  const promise = new Promise<T>((res, rej) => { resolve = res; reject = rej; });
+  return { promise, resolve, reject };
+}
+
 const hang = () => new Promise<MediaStream>(() => {});
 
 beforeEach(() => {
@@ -126,6 +133,26 @@ describe("useVAD Pause during a reopen", () => {
     await flush();
     expect(api.hearing).toBe("failed");
     expect(api.hearingAttempt).toBe("resume");
+  });
+
+  it("a Resume right after a failed reopen, before React renders it, still puts back the failure", async () => {
+    await startReady();
+    const first = deferred<MediaStream>();
+    gum.mockReturnValueOnce(first.promise).mockReturnValueOnce(hang());
+    act(() => api.pauseMic());
+    act(() => api.resumeMic());
+    expect(api.hearing).toBe("starting");
+    // One act: the failure, a Pause and a Resume all happen before the next render.
+    const latest = api;
+    await act(async () => {
+      first.reject(Object.assign(new Error("busy"), { name: "NotReadableError" }));
+      await new Promise((r) => setTimeout(r, 0));
+      latest.pauseMic();
+      latest.resumeMic();
+    });
+    expect(api.hearing).toBe("starting");
+    act(() => api.pauseMic());
+    expect(api.hearing).toBe("failed");
   });
 
   it("a Pause after a reopen has finished changes nothing (as before)", async () => {
