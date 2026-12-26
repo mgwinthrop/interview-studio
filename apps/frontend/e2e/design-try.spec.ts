@@ -99,9 +99,13 @@ test("design mode: finishing shows Making your draft, then the editor opens with
   await expect(page.locator(".interviewer-panel")).toHaveAttribute("data-hearing", "ready", { timeout: 20_000 });
   // The designer needs at least one user turn of 20 characters or more to make a draft.
   await page.getByRole("button", { name: "Type message instead of speaking" }).click();
-  await page.getByLabel("Type your message").fill("I want to practise explaining my research to a funder.");
+  const typed = "I want to practise explaining my research to a funder.";
+  await page.getByLabel("Type your message").fill(typed);
   await page.getByLabel("Type your message").press("Enter");
-  await expect(page.getByText("This is a mock reply.").last()).toBeVisible({ timeout: 10_000 });
+  // The mock greeting is the same text as every mock reply, so wait for the typed turn and the
+  // second reply: the server has then finished the user turn the designer needs.
+  await expect(page.getByText(typed)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText("This is a mock reply.")).toHaveCount(2, { timeout: 10_000 });
   await finish.click();
 
   await expect(page.getByRole("heading", { name: "Making your draft…" })).toBeVisible();
