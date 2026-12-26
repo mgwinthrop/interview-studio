@@ -38,7 +38,7 @@ import type { HistoryEventInput } from "./history/labels";
 import { SessionHistoryPanel } from "./SessionHistoryPanel";
 
 // The live conversation. Mounted only after the interviewer has loaded.
-function SessionView({ interviewer, demo, mode = null, start, returnTo }: SessionViewProps) {
+function SessionView({ interviewer, demo, mode = null, start, returnTo, restart = null, onStartOver }: SessionViewProps) {
   const router = useRouter();
   // FQ-46: the response time and the session id are operator details, shown only with ?debug=1.
   const debug = isDebug(useSearchParams());
@@ -123,7 +123,6 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
     closeInfo,
     draft,
     sendMessage,
-    reconnect,
   } = useWebSocket(start ?? interviewerId, demo, handleAudioChunk, handleTtsEnd, handleSttError);
 
   // Sessions start in the interviewer's first phase; phase_change then names the current one.
@@ -221,9 +220,13 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
   // user gesture. The landing page writes "mic_gesture_granted" to sessionStorage
   // immediately before router.push(), so by the time this effect runs the browser
   // considers the navigation a user-gesture-derived context.
+  // FQ-108 S13: a mount that replaces a session left with Start over starts the mic the same way
+  // when the old one had used it; the Start over click is the gesture. It is a first start
+  // ("Getting ready…"), never a reopen after a pause (D3).
   useEffect(() => {
-    if (sessionStorage.getItem("mic_gesture_granted") === "1") {
-      sessionStorage.removeItem("mic_gesture_granted");
+    const granted = sessionStorage.getItem("mic_gesture_granted") === "1";
+    if (granted) sessionStorage.removeItem("mic_gesture_granted");
+    if (granted || restart?.startMic) {
       audioQueueRef.current
         ?.resume()
         .catch((err) => console.error("AudioContext.resume() failed:", err))
@@ -456,8 +459,8 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
 
   // Design mode: "Finish and create draft" was pressed and the draft is being made.
   const [makingDraft, setMakingDraft] = useState(false);
-  // Design mode: whether the mic ever ran, so "Try again" restarts it (and never prompts
-  // for a microphone the user chose not to use).
+  // Whether the mic ever ran, so Start over and the design "Try again" start it on the new mount
+  // (and never prompt for a microphone the user chose not to use).
   const micUsedRef = useRef(false);
   useEffect(() => {
     if (micActive) micUsedRef.current = true;
@@ -554,18 +557,12 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
     handleEndSession();
   }
 
-  // Design mode failure: start a new designer session; the typed text stays in the input.
-  const handleDesignRetry = useCallback(() => {
-    makingDraftRef.current = false;
-    setMakingDraft(false);
-    reconnect();
-    if (micUsedRef.current) {
-      audioQueueRef.current
-        ?.resume()
-        .catch((err) => console.error("AudioContext.resume() failed:", err))
-        .then(() => startMic());
-    }
-  }, [reconnect, startMic]);
+  // Start over, and the design failure's "Try again": a new session on a fresh mount (FQ-108 S13).
+  // Nothing from this one carries over, typed text included.
+  const handleStartOver = useCallback(() => {
+    recordEvent({ kind: "ui", type: "startOver" });
+    onStartOver(micUsedRef.current);
+  }, [onStartOver, recordEvent]);
 
   // Design mode: the draft failed (see the overlay below).
   const designFailed = mode === "design" && (sessionFailed || (!!sessionComplete && !draft));
@@ -600,7 +597,7 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
   }
 
   if (designFailed) {
-    return <DesignFailedOverlay retryRef={designRetryButtonRef} onRetry={handleDesignRetry} />;
+    return <DesignFailedOverlay retryRef={designRetryButtonRef} onRetry={handleStartOver} />;
   }
 
   if (sessionFailed && mode === "try") return <TrialEndedOverlay onBack={goToReportOrHome} />;
@@ -620,12 +617,7 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo }: Sessio
     return (
       <ConnectionLostOverlay
         closeReason={closeReason}
-        // design mode also clears "Making your draft…" and restarts the mic it stopped
-        onStartOver={() => {
-          recordEvent({ kind: "ui", type: "startOver" });
-          if (mode === "design") handleDesignRetry();
-          else reconnect();
-        }}
+        onStartOver={handleStartOver}
         onEnd={goToReportOrHome}
       />
     );
