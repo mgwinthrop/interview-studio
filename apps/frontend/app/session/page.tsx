@@ -103,16 +103,19 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo, restart 
 
   // STT error — non-blocking toast, auto-dismisses after 3s; resets orb to listening
   const [sttError, setSttError] = useState(false);
-  const sttTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Each error keeps its own timer, as before S13, so the toast hides 3 s after the first error
+  // of a burst. The set only lets the unmount cleanup below clear them.
+  const sttTimersRef = useRef(new Set<ReturnType<typeof setTimeout>>());
   const handleSttError = useCallback(() => {
     recordEvent({ kind: "ws", type: "stt_error" });
     setSttError(true);
     setOrbState("listening");
-    if (sttTimerRef.current !== null) clearTimeout(sttTimerRef.current);
-    sttTimerRef.current = setTimeout(() => {
+    const timers = sttTimersRef.current;
+    const timer = setTimeout(() => {
+      timers.delete(timer);
       setSttError(false);
-      sttTimerRef.current = null;
     }, 3000);
+    timers.add(timer);
   }, [recordEvent]);
 
   const {
@@ -142,15 +145,17 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo, restart 
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Start over unmounts this view (FQ-108 S13): its timers go with it, so none fires into a
   // session that has already been replaced.
-  useEffect(
-    () => () => {
-      for (const ref of [watchdogRef, interruptTimerRef, sttTimerRef]) {
+  useEffect(() => {
+    const sttTimers = sttTimersRef.current;
+    return () => {
+      for (const ref of [watchdogRef, interruptTimerRef]) {
         if (ref.current !== null) clearTimeout(ref.current);
         ref.current = null;
       }
-    },
-    [],
-  );
+      sttTimers.forEach(clearTimeout);
+      sttTimers.clear();
+    };
+  }, []);
 
   // aiSpeaking → speaking / listening transitions
   // Functional update: only reset to "listening" if we were "speaking" — never clobbers "interrupted"
