@@ -103,11 +103,16 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo, restart 
 
   // STT error — non-blocking toast, auto-dismisses after 3s; resets orb to listening
   const [sttError, setSttError] = useState(false);
+  const sttTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const handleSttError = useCallback(() => {
     recordEvent({ kind: "ws", type: "stt_error" });
     setSttError(true);
     setOrbState("listening");
-    setTimeout(() => setSttError(false), 3000);
+    if (sttTimerRef.current !== null) clearTimeout(sttTimerRef.current);
+    sttTimerRef.current = setTimeout(() => {
+      setSttError(false);
+      sttTimerRef.current = null;
+    }, 3000);
   }, [recordEvent]);
 
   const {
@@ -135,6 +140,17 @@ function SessionView({ interviewer, demo, mode = null, start, returnTo, restart 
   const interruptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Watchdog: resets "thinking" → "listening" if tts_start never arrives within 10s
   const watchdogRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Start over unmounts this view (FQ-108 S13): its timers go with it, so none fires into a
+  // session that has already been replaced.
+  useEffect(
+    () => () => {
+      for (const ref of [watchdogRef, interruptTimerRef, sttTimerRef]) {
+        if (ref.current !== null) clearTimeout(ref.current);
+        ref.current = null;
+      }
+    },
+    [],
+  );
 
   // aiSpeaking → speaking / listening transitions
   // Functional update: only reset to "listening" if we were "speaking" — never clobbers "interrupted"

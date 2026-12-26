@@ -249,8 +249,13 @@ No dependencies: **S0, S2, S3, S11**.
 - **Files:**
   - changed: `app/session/SessionLoader.tsx`, `app/session/page.tsx`
   - new: `e2e/start-over-clean.spec.ts`
-  - changed tests: S5's `connection.spec.ts` (the D3/D4/D7 block) and S10's
-    connection-lost-start-over golden
+  - changed tests: S5's `connection.spec.ts` (the D3/D4/D7 block), and S10's
+    `golden-traces-connection.spec.ts` with both of its connection goldens,
+    connection-lost-start-over and connection-lost-end-dialog
+  - Correction (#134, PR #286, 2026-12-26): this list first named only the
+    connection-lost-start-over golden. The connection-lost-end-dialog golden was added to S10
+    by owner decision on 2026-11-19 and records D4, so it changes here too. See "Where each D
+    item is recorded" in `03-design.md` §3.4.
 - **Estimate:** ~250 lines.
 - **Depends on:** S5 and S10.
 - **Existing tests modified:** yes, intentionally. The change implements owner-approved D
