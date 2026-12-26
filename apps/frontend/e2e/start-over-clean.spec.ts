@@ -114,7 +114,7 @@ test("after Connection lost while thinking, Start over gives a clean session", a
   await speech.end(page);
   await expect(status(page)).toHaveText("Thinking", { timeout: 10_000 });
 
-  proxy.release(); // later frames, if any, belong to the dead socket and never reach the new one
+  // Lost while still Thinking: the held frames belong to the dead socket and are never released.
   await loseAndStartOver(page, proxy, probes);
   await expectCleanAndEndWorks(page);
 });
