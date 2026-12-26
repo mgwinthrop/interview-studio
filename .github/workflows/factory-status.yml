@@ -1,0 +1,63 @@
+name: Factory status page
+
+# FQ-270 (spec: docs/factory/specs/FQ-270/). Builds the read-only factory status page and
+# deploys it to GitHub Pages. The page is public, so it shows only data that is already
+# public in this repository, and it has no actions.
+#
+# Triggers are a schedule and manual dispatch only: no pull request, from a fork or not,
+# can run this workflow or change what it publishes. Only the generated _site folder is
+# uploaded, never either checkout. tests/factory/status/workflow.test.mjs checks the
+# triggers, permissions, concurrency and upload path.
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: site-src
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          ref: factory-log
+          path: records
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Build the status page
+        env:
+          FACTORY_RECORDS_DIR: records/runs
+          FACTORY_OUT_DIR: _site
+          FACTORY_TELEMETRY_URL: ${{ vars.FACTORY_TELEMETRY_URL }}
+        run: node site-src/.factory/status/build.mjs
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
