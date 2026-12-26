@@ -201,7 +201,8 @@ A slice that changes a D item lists every file in its row under "changed tests".
 writing a slice or a handoff, refresh this table with `git grep -n "D<n>" -- apps/frontend/e2e`.
 Goldens are JSON with no comments: the spec that compares a golden names its D items in its
 header comment (for the connection goldens, `e2e/golden-traces-connection.spec.ts`), and a
-golden records every D item its spec names for it.
+golden records every D item its spec names for it, plus D10, which 02-architecture.md §6
+records for every golden.
 
 | D item | Recorded in | Changed by |
 |---|---|---|
@@ -209,7 +210,7 @@ golden records every D item its spec names for it.
 | D4 | `e2e/connection.spec.ts` (D4 test); `e2e/golden-traces-connection.spec.ts` (end-dialog test) with `e2e/golden/connection-lost-end-dialog.json`; `e2e/start-over-clean.spec.ts` | S13 (#134) |
 | D7, reset half | `e2e/connection.spec.ts` (the D3 and D4 tests assert `liveTracks` 1 after Start over); `e2e/golden-traces-connection.spec.ts` with `e2e/golden/connection-lost-start-over.json` (`hearing`); `e2e/start-over-clean.spec.ts` (`liveTracks` 1 after Start over) | S13 (#134) |
 | D7, stop half | `e2e/connection.spec.ts`, "D7: the microphone stays live while Connection lost shows" (today's behavior) | phase 2 |
-| D10 (candidate) | `panelStatus` in every golden under `e2e/golden/` (02-architecture.md §6) | the slice that removes the gap |
+| D10 (candidate) | `panelStatus` in every golden under `e2e/golden/`: the S9 goldens by 02-architecture.md §6 (`e2e/golden-traces.spec.ts` names no D items), and the connection goldens by `e2e/golden-traces-connection.spec.ts` too (its header names D10) | the slice that removes the gap |
 
 ## 4. Phases 2-5: core types (contract level)
 
