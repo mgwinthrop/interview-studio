@@ -6,8 +6,9 @@
 # would let a pull request through without the check. Agents push with the owner's identity
 # and pick their own branch names, so no filter on branch, actor or author is a boundary.
 #
-# This test fails if either job gains an `if:`, if a job is renamed or removed, or if the
-# triggers stop covering label changes.
+# This test fails if either job or one of its steps gains an `if:` or `continue-on-error`, if
+# either job gains `needs:`, if a job is renamed or removed, or if the triggers gain a branch or
+# path filter or stop covering label changes.
 #
 # Run from anywhere: bash tests/factory/protected-paths-workflow.test.sh (CI runs it on every
 # pull request). Exit 0 when the workflow holds, 1 otherwise.
@@ -49,9 +50,19 @@ for name in ("protected-paths", "existing-tests"):
         continue
     if "if" in job:
         failures.append(f"job '{name}' has an if: ({job['if']!r}); a skipped required check passes")
+    # continue-on-error turns a failure into a pass; needs: skips the job when the job it waits
+    # on fails or is skipped, and a skipped required check passes.
+    if "continue-on-error" in job:
+        failures.append(f"job '{name}' has continue-on-error ({job['continue-on-error']!r}); a failure would pass")
+    if "needs" in job:
+        failures.append(f"job '{name}' has needs: ({job['needs']!r}); it would be skipped when that job fails")
     for step in job.get("steps") or []:
-        if isinstance(step, dict) and "if" in step:
+        if not isinstance(step, dict):
+            continue
+        if "if" in step:
             failures.append(f"a step in job '{name}' has an if: ({step['if']!r})")
+        if "continue-on-error" in step:
+            failures.append(f"a step in job '{name}' has continue-on-error ({step['continue-on-error']!r})")
 
 for f in failures:
     print("FAIL  " + f)
