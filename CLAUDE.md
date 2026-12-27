@@ -139,6 +139,9 @@ with these habits. Never reword a command to slip past the check.
 - Never apply the `owner-approved:protected-paths` label. The "Protected paths" CI check
   fails an agent pull request that changes a factory-policy file until the owner adds it at
   review (#90).
+- Never apply the `owner-approved:existing-tests` label. The `existing-tests` check fails an
+  agent pull request that changes, deletes or renames an existing test file until the owner
+  adds it at review (CONTRACT.md rule 3).
 
 Shell-parsing exceptions in the hook were tried and rejected on 2026-11-17: two
 independent verifications found commands the old hook blocked that got through. Keep the

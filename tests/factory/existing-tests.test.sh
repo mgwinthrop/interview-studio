@@ -75,6 +75,7 @@ case_ 1 false 'modify a test with a non-ASCII name' 'echo x >> "apps/frontend/e2
 case_ 1 false 'modify a test with a quote in its name' "echo x >> 'apps/frontend/e2e/q\"t.spec.ts'"
 case_ 1 false 'modify a test with spaces in its path' 'echo x >> "apps/frontend/e2e/my dir/x y.spec.ts"'
 case_ 1 false 'delete a directory of tests' 'git rm -rq "apps/frontend/e2e/my dir"'
+case_ 1 false 'replace a test with a symlink (type change)' 'rm apps/frontend/tests/unit/report.test.ts; ln -s ../../app/session/page.tsx apps/frontend/tests/unit/report.test.ts'
 case_ 1 false 'modify the Playwright config' 'echo x >> apps/frontend/playwright.config.ts'
 case_ 1 false 'modify a vitest config' 'echo x >> apps/backend/vitest.config.ts'
 case_ 1 false 'modify a vitest .mts config' 'echo x >> apps/frontend/vitest.config.mts'
