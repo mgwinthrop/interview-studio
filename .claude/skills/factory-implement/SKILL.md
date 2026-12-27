@@ -74,7 +74,10 @@ Rules while implementing:
   stop and obtain explicit human approval before doing so. The PR stays draft and requires
   a human read. CI's `existing-tests` check fails such a PR until the owner adds
   `owner-approved:existing-tests` at review. Never apply that label yourself, and say in the
-  PR body that the check stays red until then.
+  PR body that the check stays red until then. If an unattended run finds partway through
+  that the work needs an existing test changed, its handoff was wrong. Stop and move the item
+  to `factory:needs-info`, naming the test files, and say that the handoff should have set
+  `existing_tests_modified: true`.
 - Do not add abstractions the item does not need. One caller means no interface.
 - Do not clean up unrelated code. Note it for the queue instead.
 - Do not add dependencies. If one is genuinely required, stop; that is a `ready-to-spec`

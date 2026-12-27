@@ -28,21 +28,32 @@ mb="$(git merge-base "$base" "$head")" || {
 }
 
 # Test files: app test folders (e2e specs, goldens, unit tests), the factory's own tests,
-# __tests__ folders and *.test.* / *.spec.* files anywhere.
-pattern='^(apps/[^/]+/(e2e|tests)/|tests/)|(^|/)__tests__/|\.(test|spec)\.[cm]?[jt]sx?$'
+# __tests__ folders, *.test.* / *.spec.* files anywhere, and the vitest and Playwright configs,
+# where an exclude or testIgnore can skip a test without touching it.
+pattern='^(apps/[^/]+/(e2e|tests)/|tests/)|(^|/)__tests__/|\.(test|spec)\.[cm]?[jt]sx?$|(^|/)(vitest|playwright)[^/]*\.config\.[cm]?[jt]s$'
 
 # M modified, D deleted, T type changed. Without rename detection a rename is a delete of the
-# old path plus an add, so moving a test away is caught as a delete.
-changed="$(git diff --name-status --no-renames --diff-filter=MDT "$mb" "$head")" || exit 2
-hits="$(printf '%s\n' "$changed" | awk -F'\t' 'NF >= 2 {print $2}' | grep -E "$pattern" || true)"
+# old path plus an add, so moving a test away is caught as a delete. -z gives raw paths: without
+# it git quotes paths with non-ASCII bytes, quotes or control characters, and they never match.
+diff_file="$(mktemp)"
+trap 'rm -f "$diff_file"' EXIT
+git diff -z --name-status --no-renames --diff-filter=MDT "$mb" "$head" > "$diff_file" || exit 2
 
-if [ -z "$hits" ]; then
+# Records are status NUL path NUL.
+hits=()
+while IFS= read -r -d '' status && IFS= read -r -d '' path; do
+  if [[ $path =~ $pattern ]]; then
+    hits+=("$path")
+  fi
+done < "$diff_file"
+
+if [ "${#hits[@]}" -eq 0 ]; then
   echo "No existing test files changed."
   exit 0
 fi
 
 echo "Existing test files changed on an agent branch:"
-printf '  %s\n' $hits
+printf '  %s\n' "${hits[@]}"
 if [ "${APPROVED:-}" = "true" ]; then
   echo "Label owner-approved:existing-tests is present: passing."
   exit 0

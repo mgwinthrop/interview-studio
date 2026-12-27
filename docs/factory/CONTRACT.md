@@ -25,9 +25,13 @@ snapshot must never block a later routine from seeing or understanding labeled w
 3. An unattended run must never modify an existing test file. In an interactive session,
    an existing test may change only after explicit human approval. The pull request remains
    draft and requires a human read. The "Protected paths" workflow's `existing-tests` check
-   enforces this on the diff: an agent pull request that changes, deletes or renames an
-   existing test file fails until the owner adds the label `owner-approved:existing-tests`
-   at review. Agents never apply that label or `owner-approved:protected-paths`.
+   reads the diff: an agent pull request that changes, deletes or renames an existing test
+   file (goldens and test configs included) fails it until the owner adds the label
+   `owner-approved:existing-tests` at review. Agents never apply that label or
+   `owner-approved:protected-paths`. Both checks are advisory: they block a merge only once
+   the owner makes them required status checks on the default branch. Until then a red result
+   is a warning. The pull request also runs its own copy of the check script, which only the
+   protected-paths check watches.
 4. Run the required gate level and quote its final `FACTORY_GATES:` line verbatim. A
    `MISCONFIGURED` result or a required `SKIP` is not green.
 5. The writer does not grade the work. Use a fresh verifier context that reads the diff

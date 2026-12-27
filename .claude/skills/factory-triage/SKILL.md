@@ -97,7 +97,8 @@ Before writing `files_expected` for such an item, on the default branch as it is
    keep every file, name the difference in `notes`, and list it in the run record as a
    **spec gap**, with the spec file to correct.
 4. If the union holds any existing test file, set `existing_tests_modified: true` and list
-   those existing test files (not the whole union), in the handoff and in the queue entry.
+   those existing test files, goldens included (not the whole union), in the handoff and in
+   the queue entry.
    Under the charter's `TESTS_ARE_LOAD_BEARING` the item is then interactive only (draft PR,
    human read). The field is the guard: an unattended `factory-implement` run skips any item
    that has it, whatever its label. So **never leave it out or set it `false` to make an

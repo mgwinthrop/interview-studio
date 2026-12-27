@@ -36,6 +36,13 @@ seed apps/backend/src/sessionController.ts
 seed apps/backend/src/delivery/metrics.test.ts
 seed tests/factory/hook.test.sh
 seed docs/contributing.md
+seed 'apps/frontend/e2e/é.spec.ts'
+seed 'apps/frontend/e2e/q"t.spec.ts'
+seed 'apps/frontend/e2e/my dir/x y.spec.ts'
+seed 'apps/frontend/e2e/star*.spec.ts'
+seed apps/frontend/playwright.config.ts
+seed apps/backend/vitest.config.ts
+seed apps/frontend/vitest.config.mts
 git -C "$WORK" add -A
 git -C "$WORK" commit -q -m base
 
@@ -64,6 +71,13 @@ case_ 1 false 'modify a factory test' 'echo x >> tests/factory/hook.test.sh'
 case_ 1 false 'delete an e2e spec' 'git rm -q apps/frontend/e2e/connection.spec.ts'
 case_ 1 false 'rename a test out of the test folder' 'git mv apps/frontend/tests/unit/report.test.ts apps/frontend/app/report-check.ts'
 case_ 1 false 'change a test among other changes' 'echo x >> apps/frontend/app/session/page.tsx; echo x >> apps/frontend/e2e/connection.spec.ts'
+case_ 1 false 'modify a test with a non-ASCII name' 'echo x >> "apps/frontend/e2e/é.spec.ts"'
+case_ 1 false 'modify a test with a quote in its name' "echo x >> 'apps/frontend/e2e/q\"t.spec.ts'"
+case_ 1 false 'modify a test with spaces in its path' 'echo x >> "apps/frontend/e2e/my dir/x y.spec.ts"'
+case_ 1 false 'delete a directory of tests' 'git rm -rq "apps/frontend/e2e/my dir"'
+case_ 1 false 'modify the Playwright config' 'echo x >> apps/frontend/playwright.config.ts'
+case_ 1 false 'modify a vitest config' 'echo x >> apps/backend/vitest.config.ts'
+case_ 1 false 'modify a vitest .mts config' 'echo x >> apps/frontend/vitest.config.mts'
 
 # --- Must pass ---------------------------------------------------------------------------
 case_ 0 false 'no change' ':'
@@ -75,6 +89,28 @@ case_ 0 false 'add a new backend test' 'echo new > apps/backend/src/__tests__/ne
 case_ 0 false 'add a test in the branch, then edit it' 'echo new > apps/frontend/tests/unit/new.test.ts; git add -A; git commit -q -m one; echo more >> apps/frontend/tests/unit/new.test.ts'
 case_ 0 true  'modify an e2e spec with the label' 'echo x >> apps/frontend/e2e/connection.spec.ts'
 case_ 0 true  'delete a golden with the label' 'git rm -q apps/frontend/e2e/golden/connection-lost-start-over.json'
+
+# --- The base moves on after the branch point ---------------------------------------------
+# A test changed on main after the branch was cut is not the branch's change, so the check
+# must diff from the merge base, not from the base's tip.
+git -C "$WORK" checkout -q -B case main
+(cd "$WORK" && echo x >> apps/frontend/app/session/page.tsx && git add -A && git commit -q -m branch)
+git -C "$WORK" checkout -q main
+(cd "$WORK" && echo moved >> apps/frontend/e2e/connection.spec.ts && git add -A && git commit -q -m main-moves)
+(cd "$WORK" && APPROVED=false bash "$CHECK" main case >/dev/null 2>&1); got=$?
+if [ "$got" -eq 0 ]; then PASS=$((PASS + 1)); else FAIL=$((FAIL + 1)); echo "FAIL  base moved on: expected exit 0, got $got"; fi
+(cd "$WORK" && git reset -q --hard HEAD~1)
+
+# --- Output: every hit is printed whole, one per line -------------------------------------
+git -C "$WORK" checkout -q -B case main
+(cd "$WORK" && echo x >> "apps/frontend/e2e/my dir/x y.spec.ts" && echo x >> "apps/frontend/e2e/star*.spec.ts" && git add -A && git commit -q -m out)
+out="$(cd "$WORK" && APPROVED=false bash "$CHECK" main HEAD 2>&1)"
+if printf '%s\n' "$out" | grep -qxF '  apps/frontend/e2e/my dir/x y.spec.ts' \
+  && printf '%s\n' "$out" | grep -qxF '  apps/frontend/e2e/star*.spec.ts'; then
+  PASS=$((PASS + 1))
+else
+  FAIL=$((FAIL + 1)); echo "FAIL  output does not list paths with spaces or * whole"
+fi
 
 # --- Usage -------------------------------------------------------------------------------
 (cd "$WORK" && bash "$CHECK" >/dev/null 2>&1); got=$?
