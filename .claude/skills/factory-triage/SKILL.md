@@ -55,9 +55,11 @@ Rules that override your judgment:
 - Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`.
 - Estimated diff over the charter's line limit → `ready-to-spec`.
 - Matches `NEVER_AUTOMATE` → `needs-info` with the decision named for a human.
-- Changes behavior that an existing test records → `wait-to-implement`, blocked on an
-  interactive run with the owner's approval, never `ready-to-implement`. See "Tests that
-  record the behavior being changed".
+- Changes behavior that an existing test records → never `ready-to-implement`. If no other
+  rule here asks for a slower disposition, label it `wait-to-implement`, blocked on an
+  interactive run with the owner's approval. If another rule asks for `ready-to-spec` or
+  `needs-info` (a load-bearing path, the charter's `NEEDS_SPEC`), keep that one. See "Tests
+  that record the behavior being changed".
 - You are less than confident it is automatable → `ready-to-spec`. **Bias toward the
   slower path.** A misrouted `ready-to-spec` costs one human read. A misrouted
   `ready-to-implement` costs an agent building the wrong thing at volume.
@@ -90,24 +92,30 @@ Before writing `files_expected` for such an item, on the default branch as it is
      FQ-108's `02-architecture.md` §6 records D10 in every golden, but `git grep -w D10`
      finds one spec line. FQ-108's map is `03-design.md` §3.4, added by PR #286. Until that
      PR merges, the default branch has no §3.4, so use the architecture note and the search.
-3. `files_expected` is the **union** of the three sources: every test, every spec that
-   compares a golden, and every golden named by any of them. Never drop a file because only
-   one source names it. Where the sources disagree, keep every file, name the difference in
-   `notes`, and list it in the run record as a **spec gap**, with the spec file to correct.
-4. If the union holds any existing test file, set `existing_tests_modified: true` with the
-   files, in the handoff and in the queue entry. Under the charter's `TESTS_ARE_LOAD_BEARING`,
-   the item is then interactive only: draft PR, human read.
-   - Label it `wait-to-implement`, with the blocker "interactive run with owner approval to
-     change existing tests (<files>)". Never label it `ready-to-implement`.
-   - `factory-implement` does not read `existing_tests_modified`. The label is the only thing
-     that keeps an unattended run off the item.
-5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage, and so is
-   moving it to `ready-to-implement`.
+3. Add the **union** of the three sources to `files_expected`, next to the implementation
+   files: every test, every spec that compares a golden, and every golden named by any of
+   them. Never drop a file because only one source names it. Where the sources disagree,
+   keep every file, name the difference in `notes`, and list it in the run record as a
+   **spec gap**, with the spec file to correct.
+4. If the union holds any existing test file, set `existing_tests_modified: true` and list
+   those existing test files (not the whole union), in the handoff and in the queue entry.
+   Under the charter's `TESTS_ARE_LOAD_BEARING`, the item is then interactive only: draft PR,
+   human read.
+   - It is never `ready-to-implement`. Unless another rule asks for a slower disposition,
+     label it `wait-to-implement`, with the blocker "interactive run with owner approval to
+     change existing tests (<files>)".
+   - `factory-implement` does not read `existing_tests_modified`, and an unattended run
+     claims any `ready-to-implement` issue. The label is the only thing that keeps an
+     unattended run off the item.
+   - The item stays `wait-to-implement` until an interactive run, chosen by the owner, takes
+     it straight from there. That run claims it with the contract's branch claim, then
+     replaces `wait-to-implement` (not `ready-to-implement`) with `in-progress`. Triage never
+     moves the item to `ready-to-implement`, even when its other blockers clear.
+5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage,
+   including when its other blockers clear.
    - Tests and goldens merged while the item waited can record its behavior. Run steps 1 to 4
      again and rewrite `files_expected` in the handoff.
    - Never carry the old list over. The S13 miss was carried over this way.
-   - An item with `existing_tests_modified: true` moves to `ready-to-implement` only when the
-     owner has chosen an interactive run for it, and the handoff says so.
 
 If an item changes visible behavior but no source names a recording, set
 `existing_tests_modified: false`. Write in `notes` "no existing recording found by
@@ -158,9 +166,10 @@ succeeded when only the Markdown snapshot changed.
 
 Create or update one compact issue comment marked `<!-- factory-handoff:v1 -->`. For a
 ready item, include disposition, `done_when`, `files_expected`, `load_bearing`, `gate_level`,
-confidence, and UTC `triaged_at` exactly as the contract specifies. When the item changes
-recorded behavior, also include `existing_tests_modified`, with the files from step 3 of
-"Tests that record the behavior being changed". For `needs-info`, include
+confidence, and UTC `triaged_at` exactly as the contract specifies. An item that changes
+recorded behavior is `wait-to-implement`, not ready, but still gets this comment with the
+same fields, its blocker, and `existing_tests_modified` with the existing test files from
+step 4 of "Tests that record the behavior being changed". For `needs-info`, include
 the specific question. Update an existing handoff comment rather than adding a conflicting
 second copy.
 
