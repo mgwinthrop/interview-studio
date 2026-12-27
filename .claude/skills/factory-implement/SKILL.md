@@ -18,15 +18,21 @@ Batching items is how a single wrong assumption becomes a wide diff nobody can r
    missing, duplicated, malformed, or inconsistent with the charter, move the issue to
    `factory:needs-info` and stop. If running locally without GitHub access, stop unless a
    human explicitly selects an item for an interactive run.
-3. Select one item by the charter's `MIX` rules: a ready `kind:user-facing` item first.
+3. Skip every item whose handoff says `existing_tests_modified: true`, unless a human
+   selected that item for this interactive run in the current session. Such an item is
+   interactive only (contract, "Live queue protocol"). Do not claim it or change its labels.
+   Name each skipped item in the run record. If every ready item is skipped, stop.
+   A handoff with no `existing_tests_modified` line counts as `false`. The rule on existing
+   test files below still stops the run if the work turns out to need one changed.
+4. Select one item by the charter's `MIX` rules: a ready `kind:user-facing` item first.
    If none is ready and the review queue already holds 2 enabling or factory items, do not
    claim one. Stop and record that the remaining slot is reserved for user-facing work.
    Then win the deterministic remote-branch claim described below. Only
    after that push succeeds, replace `factory:ready-to-implement` with
    `factory:in-progress`. Re-read the issue after the write. If either step failed, stop.
-4. Re-read `done_when`. This is your stopping condition. You are done when it is true and
+5. Re-read `done_when`. This is your stopping condition. You are done when it is true and
    gates are green, not when the code looks finished.
-5. Check the item against `LOAD_BEARING` yourself. Triage can be wrong. If the work turns
+6. Check the item against `LOAD_BEARING` yourself. Triage can be wrong. If the work turns
    out to touch a load-bearing path, **stop**, move the item to `ready-to-spec`, and record
    why. Do not proceed carefully; proceed not at all.
 
@@ -66,7 +72,12 @@ Rules while implementing:
 
 - **Do not modify existing test files in an unattended run.** In an interactive session,
   stop and obtain explicit human approval before doing so. The PR stays draft and requires
-  a human read.
+  a human read. CI's `existing-tests` check fails such a PR until the owner adds
+  `owner-approved:existing-tests` at review. Never apply that label yourself, and say in the
+  PR body that the check stays red until then. If an unattended run finds partway through
+  that the work needs an existing test changed, its handoff was wrong. Stop and move the item
+  to `factory:needs-info`, naming the test files, and say that the handoff should have set
+  `existing_tests_modified: true`.
 - Do not add abstractions the item does not need. One caller means no interface.
 - Do not clean up unrelated code. Note it for the queue instead.
 - Do not add dependencies. If one is genuinely required, stop; that is a `ready-to-spec`
@@ -180,7 +191,9 @@ If the run stops after claiming the issue, move it to the correct live state bef
 
 - ambiguity or missing human decision -> `factory:needs-info`
 - load-bearing or scope decision -> `factory:ready-to-spec`
-- transient infrastructure failure with no code PR -> `factory:ready-to-implement`
+- transient infrastructure failure with no code PR -> `factory:ready-to-implement`. Leave
+  the handoff as it is, so an item with `existing_tests_modified: true` stays off unattended
+  runs.
 
 Never leave an issue `factory:in-progress` without a run record explaining who owns it.
 

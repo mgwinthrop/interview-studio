@@ -49,9 +49,33 @@ jobs:
           echo "::error::Protected paths changed without the owner-approved:protected-paths label. The owner adds it after reading the diff."
           exit 1
 
+  # CONTRACT.md rule 3: an unattended run never changes an existing test, and an interactive
+  # one only with the owner's approval. This reads the diff, so it holds whatever the handoff's
+  # existing_tests_modified says and however the change was made. An agent branch that changes,
+  # deletes or renames a test file that exists on the base fails until the owner adds the label
+  # "owner-approved:existing-tests" at review. Agents never apply that label (CONTRACT.md).
+  # Same caveat as above: the label is a visible owner act, not an independent approval.
+  existing-tests:
+    if: startsWith(github.head_ref, 'claude/') || startsWith(github.head_ref, 'codex/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Fail on unapproved changes to existing test files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+          APPROVED: ${{ contains(github.event.pull_request.labels.*.name, 'owner-approved:existing-tests') }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin "$BASE_REF"
+          bash .factory/scripts/existing-tests-check.sh "origin/$BASE_REF" HEAD
+
   factory-hook-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
       - name: Hook must-block and must-allow table
         run: bash tests/factory/hook.test.sh
+      - name: Existing-test check table
+        run: bash tests/factory/existing-tests.test.sh

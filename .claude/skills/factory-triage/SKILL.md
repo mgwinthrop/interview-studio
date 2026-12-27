@@ -55,9 +55,64 @@ Rules that override your judgment:
 - Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`.
 - Estimated diff over the charter's line limit → `ready-to-spec`.
 - Matches `NEVER_AUTOMATE` → `needs-info` with the decision named for a human.
+- Changes behavior that an existing test records → `existing_tests_modified: true` in the
+  handoff, which makes the item interactive only (contract, "Live queue protocol"). The
+  disposition follows the other rules as usual, so a load-bearing or `NEEDS_SPEC` item is
+  still `ready-to-spec`. See "Tests that record the behavior being changed".
 - You are less than confident it is automatable → `ready-to-spec`. **Bias toward the
   slower path.** A misrouted `ready-to-spec` costs one human read. A misrouted
   `ready-to-implement` costs an agent building the wrong thing at volume.
+
+## Tests that record the behavior being changed
+
+Some items change, on purpose, behavior that existing tests record. Examples are a spec's
+owner-approved behavior differences (FQ-108's D items, D3 to D10), a golden trace, or a test
+block named for "today's" behavior. For these items, **never copy `files_expected` from the
+slice or spec text alone.** Specs go stale: a later owner decision can add a recording that
+the slice never names. This happened on FQ-108 S13 (#134, PR #286). The slice named one
+connection golden, but a second golden, added by an owner decision afterwards, recorded D4.
+The run broke it, and the verifier flagged the miss.
+
+Before writing `files_expected` for such an item, on the default branch as it is now:
+
+1. List the behavior items the change makes, by id (`D3`, `D4`) or by name. Note the spec that
+   defines them: ids are local to a spec, and FQ-108's D3 is not FQ-52's D3.
+2. Find every recording from three sources, and use all three:
+   - **Search** every test directory for each id, as a whole word. Quote the pathspecs as
+     shown, so the command does not depend on shell glob expansion:
+     `git grep -n -w -e D3 -e D4 -- ':(glob)apps/*/e2e/**' ':(glob)apps/*/tests/**' ':(glob)apps/*/src/**'`.
+     Keep only hits that name the same spec or feature. A hit for another spec's id is not a
+     recording; say in `notes` which hits you dropped and why.
+   - **Golden headers.** Golden files (`e2e/golden/*.json`) carry no comments. The spec that
+     compares a golden names its items in its header comment, so a hit in that header means
+     the golden it describes records the item too. Add that golden by name.
+   - **Spec notes.** Read the spec's own recording map, if it has one, and any architecture
+     note that applies an item to many files. These catch what no search can. For example,
+     FQ-108's `02-architecture.md` §6 records D10 in every golden, but `git grep -w D10`
+     finds one spec line. FQ-108's map is `03-design.md` §3.4, added by PR #286. Until that
+     PR merges, the default branch has no §3.4, so use the architecture note and the search.
+3. Add the **union** of the three sources to `files_expected`, next to the implementation
+   files: every test, every spec that compares a golden, and every golden named by any of
+   them. Never drop a file because only one source names it. Where the sources disagree,
+   keep every file, name the difference in `notes`, and list it in the run record as a
+   **spec gap**, with the spec file to correct.
+4. If the union holds any existing test file, set `existing_tests_modified: true` and list
+   those existing test files, goldens included (not the whole union), in the handoff and in
+   the queue entry.
+   Under the charter's `TESTS_ARE_LOAD_BEARING` the item is then interactive only (draft PR,
+   human read). The field is the guard: an unattended `factory-implement` run skips any item
+   that has it, whatever its label. So **never leave it out or set it `false` to make an
+   item claimable**, and choose the disposition by the other rules as usual.
+5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage, and so
+   is a label change such as `wait-to-implement` to `ready-to-implement`.
+   - Tests and goldens merged while the item waited can record its behavior. Run steps 1 to 4
+     again and rewrite `files_expected` in the handoff.
+   - Never carry the old list over. The S13 miss was carried over this way.
+
+If an item changes visible behavior but no source names a recording, set
+`existing_tests_modified: false`. Write in `notes` "no existing recording found by
+`git grep -w <ids>` or <spec notes read>", so the next stage can tell a checked empty result
+from a skipped search.
 
 ## Writing a queue entry
 
@@ -72,6 +127,8 @@ audit snapshot, not the handoff to implementation.
 - last_triaged: 2026-08-16
 - repro: confirmed | not-attempted (<reason>) | failed (<what happened>)
 - files_expected: src/foo.ts, src/foo.test.ts
+- existing_tests_modified: false | true (<files>); for items that change recorded behavior,
+  see "Tests that record the behavior being changed"
 - load_bearing: false
 - gate_level: full
 - done_when: <a condition a machine or a reader can check, not "the bug is fixed">
@@ -101,7 +158,10 @@ succeeded when only the Markdown snapshot changed.
 
 Create or update one compact issue comment marked `<!-- factory-handoff:v1 -->`. For a
 ready item, include disposition, `done_when`, `files_expected`, `load_bearing`, `gate_level`,
-confidence, and UTC `triaged_at` exactly as the contract specifies. For `needs-info`, include
+confidence, `existing_tests_modified` and UTC `triaged_at` exactly as the contract
+specifies. For `existing_tests_modified`, list the existing test files from step 4 of "Tests
+that record the behavior being changed". A `wait-to-implement` item that changes recorded
+behavior gets the same comment, with its blocker. For `needs-info`, include
 the specific question. Update an existing handoff comment rather than adding a conflicting
 second copy.
 
@@ -117,6 +177,8 @@ procedure in `docs/factory/LOG.md`. Include:
 - issues skipped because of the 20-item cap, with the number
 - anything the charter did not cover, listed explicitly as **charter gaps**, because those
   are the highest-value thing for a human to read
+- **spec gaps**: recordings the search found that a spec's slice or recording map does not
+  name, with the spec file to correct
 
 Commit the queue snapshot and run record together and push them to `factory-log`. Do not
 open a pull request for them. A later implementation routine reads the live labels and
