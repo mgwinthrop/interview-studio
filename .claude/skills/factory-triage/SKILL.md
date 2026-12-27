@@ -55,6 +55,9 @@ Rules that override your judgment:
 - Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`.
 - Estimated diff over the charter's line limit → `ready-to-spec`.
 - Matches `NEVER_AUTOMATE` → `needs-info` with the decision named for a human.
+- Changes behavior that an existing test records → `wait-to-implement`, blocked on an
+  interactive run with the owner's approval, never `ready-to-implement`. See "Tests that
+  record the behavior being changed".
 - You are less than confident it is automatable → `ready-to-spec`. **Bias toward the
   slower path.** A misrouted `ready-to-spec` costs one human read. A misrouted
   `ready-to-implement` costs an agent building the wrong thing at volume.
@@ -71,29 +74,45 @@ The run broke it, and the verifier flagged the miss.
 
 Before writing `files_expected` for such an item, on the default branch as it is now:
 
-1. List the behavior items the change makes, by id (`D3`, `D4`) or by name.
-2. Search every test directory for each one, as a whole word:
-   `git grep -n -w -e D3 -e D4 -- apps/*/e2e apps/*/tests apps/*/src`.
-   - Golden files (`e2e/golden/*.json`) carry no comments. The spec that compares a golden
-     names its items in its header comment, so a hit in that header means the golden records
-     the item too.
-   - Also read the spec's own recording map, if it has one (FQ-108: `03-design.md` §3.4), and
-     any architecture note that applies an item to every golden (FQ-108 D10).
-3. Put every file found into `files_expected`: the test, the spec that compares a golden, and
-   the golden itself. When the search and the spec's map disagree, the search wins. Name the
-   difference in `notes` and list it in the run record as a **spec gap**.
-4. If any existing test file is in the list, set `existing_tests_modified: true` and list the
-   files in `notes`. Under the charter's `TESTS_ARE_LOAD_BEARING`, the item is then
-   interactive only (draft PR, human read). It is never `ready-to-implement` for an
-   unattended run.
-5. **Re-triage repeats the search.** Moving an item from `wait-to-implement` to
-   `ready-to-implement` is a re-triage. Tests and goldens merged while the item waited can
-   record its behavior, so search again and rewrite `files_expected` in the handoff. Never
-   carry the old list over. The S13 miss was carried over in exactly this way.
+1. List the behavior items the change makes, by id (`D3`, `D4`) or by name. Note the spec that
+   defines them: ids are local to a spec, and FQ-108's D3 is not FQ-52's D3.
+2. Find every recording from three sources, and use all three:
+   - **Search** every test directory for each id, as a whole word. Quote the pathspecs as
+     shown, so the command does not depend on shell glob expansion:
+     `git grep -n -w -e D3 -e D4 -- ':(glob)apps/*/e2e/**' ':(glob)apps/*/tests/**' ':(glob)apps/*/src/**'`.
+     Keep only hits that name the same spec or feature. A hit for another spec's id is not a
+     recording; say in `notes` which hits you dropped and why.
+   - **Golden headers.** Golden files (`e2e/golden/*.json`) carry no comments. The spec that
+     compares a golden names its items in its header comment, so a hit in that header means
+     the golden it describes records the item too. Add that golden by name.
+   - **Spec notes.** Read the spec's own recording map, if it has one, and any architecture
+     note that applies an item to many files. These catch what no search can. For example,
+     FQ-108's `02-architecture.md` §6 records D10 in every golden, but `git grep -w D10`
+     finds one spec line. FQ-108's map is `03-design.md` §3.4, added by PR #286. Until that
+     PR merges, the default branch has no §3.4, so use the architecture note and the search.
+3. `files_expected` is the **union** of the three sources: every test, every spec that
+   compares a golden, and every golden named by any of them. Never drop a file because only
+   one source names it. Where the sources disagree, keep every file, name the difference in
+   `notes`, and list it in the run record as a **spec gap**, with the spec file to correct.
+4. If the union holds any existing test file, set `existing_tests_modified: true` with the
+   files, in the handoff and in the queue entry. Under the charter's `TESTS_ARE_LOAD_BEARING`,
+   the item is then interactive only: draft PR, human read.
+   - Label it `wait-to-implement`, with the blocker "interactive run with owner approval to
+     change existing tests (<files>)". Never label it `ready-to-implement`.
+   - `factory-implement` does not read `existing_tests_modified`. The label is the only thing
+     that keeps an unattended run off the item.
+5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage, and so is
+   moving it to `ready-to-implement`.
+   - Tests and goldens merged while the item waited can record its behavior. Run steps 1 to 4
+     again and rewrite `files_expected` in the handoff.
+   - Never carry the old list over. The S13 miss was carried over this way.
+   - An item with `existing_tests_modified: true` moves to `ready-to-implement` only when the
+     owner has chosen an interactive run for it, and the handoff says so.
 
-If an item's change is visible behavior but the search finds nothing, write that in `notes`
-("no existing recording found by `git grep -w <ids>`"). The next stage can then tell a
-checked empty result from a skipped search.
+If an item changes visible behavior but no source names a recording, set
+`existing_tests_modified: false`. Write in `notes` "no existing recording found by
+`git grep -w <ids>` or <spec notes read>", so the next stage can tell a checked empty result
+from a skipped search.
 
 ## Writing a queue entry
 
@@ -108,7 +127,8 @@ audit snapshot, not the handoff to implementation.
 - last_triaged: 2026-08-16
 - repro: confirmed | not-attempted (<reason>) | failed (<what happened>)
 - files_expected: src/foo.ts, src/foo.test.ts
-- existing_tests_modified: false | true (<files>, see "Tests that record the behavior being changed")
+- existing_tests_modified: false | true (<files>); for items that change recorded behavior,
+  see "Tests that record the behavior being changed"
 - load_bearing: false
 - gate_level: full
 - done_when: <a condition a machine or a reader can check, not "the bug is fixed">
@@ -139,7 +159,8 @@ succeeded when only the Markdown snapshot changed.
 Create or update one compact issue comment marked `<!-- factory-handoff:v1 -->`. For a
 ready item, include disposition, `done_when`, `files_expected`, `load_bearing`, `gate_level`,
 confidence, and UTC `triaged_at` exactly as the contract specifies. When the item changes
-recorded behavior, also include `existing_tests_modified` with the files the search found. For `needs-info`, include
+recorded behavior, also include `existing_tests_modified`, with the files from step 3 of
+"Tests that record the behavior being changed". For `needs-info`, include
 the specific question. Update an existing handoff comment rather than adding a conflicting
 second copy.
 
