@@ -55,11 +55,10 @@ Rules that override your judgment:
 - Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`.
 - Estimated diff over the charter's line limit → `ready-to-spec`.
 - Matches `NEVER_AUTOMATE` → `needs-info` with the decision named for a human.
-- Changes behavior that an existing test records → never `ready-to-implement`. If no other
-  rule here asks for a slower disposition, label it `wait-to-implement`, blocked on an
-  interactive run with the owner's approval. If another rule asks for `ready-to-spec` or
-  `needs-info` (a load-bearing path, the charter's `NEEDS_SPEC`), keep that one. See "Tests
-  that record the behavior being changed".
+- Changes behavior that an existing test records → `existing_tests_modified: true` in the
+  handoff, which makes the item interactive only (contract, "Live queue protocol"). The
+  disposition follows the other rules as usual, so a load-bearing or `NEEDS_SPEC` item is
+  still `ready-to-spec`. See "Tests that record the behavior being changed".
 - You are less than confident it is automatable → `ready-to-spec`. **Bias toward the
   slower path.** A misrouted `ready-to-spec` costs one human read. A misrouted
   `ready-to-implement` costs an agent building the wrong thing at volume.
@@ -99,20 +98,12 @@ Before writing `files_expected` for such an item, on the default branch as it is
    **spec gap**, with the spec file to correct.
 4. If the union holds any existing test file, set `existing_tests_modified: true` and list
    those existing test files (not the whole union), in the handoff and in the queue entry.
-   Under the charter's `TESTS_ARE_LOAD_BEARING`, the item is then interactive only: draft PR,
-   human read.
-   - It is never `ready-to-implement`. Unless another rule asks for a slower disposition,
-     label it `wait-to-implement`, with the blocker "interactive run with owner approval to
-     change existing tests (<files>)".
-   - `factory-implement` does not read `existing_tests_modified`, and an unattended run
-     claims any `ready-to-implement` issue. The label is the only thing that keeps an
-     unattended run off the item.
-   - The item stays `wait-to-implement` until an interactive run, chosen by the owner, takes
-     it straight from there. That run claims it with the contract's branch claim, then
-     replaces `wait-to-implement` (not `ready-to-implement`) with `in-progress`. Triage never
-     moves the item to `ready-to-implement`, even when its other blockers clear.
-5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage,
-   including when its other blockers clear.
+   Under the charter's `TESTS_ARE_LOAD_BEARING` the item is then interactive only (draft PR,
+   human read). The field is the guard: an unattended `factory-implement` run skips any item
+   that has it, whatever its label. So **never leave it out or set it `false` to make an
+   item claimable**, and choose the disposition by the other rules as usual.
+5. **Re-triage repeats the search.** Any change to an item's handoff is a re-triage, and so
+   is a label change such as `wait-to-implement` to `ready-to-implement`.
    - Tests and goldens merged while the item waited can record its behavior. Run steps 1 to 4
      again and rewrite `files_expected` in the handoff.
    - Never carry the old list over. The S13 miss was carried over this way.
@@ -166,10 +157,10 @@ succeeded when only the Markdown snapshot changed.
 
 Create or update one compact issue comment marked `<!-- factory-handoff:v1 -->`. For a
 ready item, include disposition, `done_when`, `files_expected`, `load_bearing`, `gate_level`,
-confidence, and UTC `triaged_at` exactly as the contract specifies. An item that changes
-recorded behavior is `wait-to-implement`, not ready, but still gets this comment with the
-same fields, its blocker, and `existing_tests_modified` with the existing test files from
-step 4 of "Tests that record the behavior being changed". For `needs-info`, include
+confidence, `existing_tests_modified` and UTC `triaged_at` exactly as the contract
+specifies. For `existing_tests_modified`, list the existing test files from step 4 of "Tests
+that record the behavior being changed". A `wait-to-implement` item that changes recorded
+behavior gets the same comment, with its blocker. For `needs-info`, include
 the specific question. Update an existing handoff comment rather than adding a conflicting
 second copy.
 
