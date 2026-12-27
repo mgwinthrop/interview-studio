@@ -1,6 +1,6 @@
 // Loads the interviewer for the session page, then mounts the conversation view.
 import type { ComponentType } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   DESIGNER_ID,
@@ -28,6 +28,10 @@ export interface SessionViewProps {
   start?: string | InterviewerInput;
   /** Try mode: where "Finish trial" goes. */
   returnTo?: string;
+  /** Set when this mount replaces a session the person left with Start over (FQ-108 S13). */
+  restart?: { startMic: boolean } | null;
+  /** Start over: replaces this view with a fresh mount. `micUsed` starts the mic on the new one. */
+  onStartOver: (micUsed: boolean) => void;
 }
 
 export function parseMode(value: string | null): SessionMode {
@@ -68,6 +72,15 @@ export function SessionPageInner({ View }: { View: ComponentType<SessionViewProp
   // Try mode: the stored draft, read once (peek, so the editor still finds it afterwards).
   const [tryDraft, setTryDraft] = useState<{ input: InterviewerInput; returnTo: string } | null>(null);
   const tryDraftReadRef = useRef(false);
+  // FQ-108 S13 (D3, D4, D7's reset half): Start over remounts the view under a new key, so every
+  // piece of page, voice-detection, socket and audio state from the dead session is dropped by
+  // React instead of being reset by hand. The new mount opens a new socket.
+  const [sessionKey, setSessionKey] = useState(0);
+  const [restart, setRestart] = useState<{ startMic: boolean } | null>(null);
+  const onStartOver = useCallback((micUsed: boolean) => {
+    setRestart({ startMic: micUsed });
+    setSessionKey((k) => k + 1);
+  }, []);
 
   // Try mode: read the draft once; a missing or corrupt one sends the user to a blank editor.
   useEffect(() => {
@@ -115,8 +128,11 @@ export function SessionPageInner({ View }: { View: ComponentType<SessionViewProp
     if (!tryDraft) return <LoadingScreen />;
     return (
       <View
+        key={sessionKey}
         interviewer={interviewer}
         demo={demo}
+        restart={restart}
+        onStartOver={onStartOver}
         mode="try"
         start={tryDraft.input}
         returnTo={tryDraft.returnTo || DEFAULT_RETURN_TO}
@@ -125,8 +141,18 @@ export function SessionPageInner({ View }: { View: ComponentType<SessionViewProp
   }
 
   if (mode === "design") {
-    return <View interviewer={interviewer} demo={demo} mode="design" start={DESIGNER_ID} />;
+    return (
+      <View
+        key={sessionKey}
+        interviewer={interviewer}
+        demo={demo}
+        restart={restart}
+        onStartOver={onStartOver}
+        mode="design"
+        start={DESIGNER_ID}
+      />
+    );
   }
 
-  return <View interviewer={interviewer} demo={demo} />;
+  return <View key={sessionKey} interviewer={interviewer} demo={demo} restart={restart} onStartOver={onStartOver} />;
 }

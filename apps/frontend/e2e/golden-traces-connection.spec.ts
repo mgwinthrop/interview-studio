@@ -2,18 +2,16 @@ import { expect, test, type Page } from "@playwright/test";
 import { recordRegions, expectGolden, type GoldenTrace, type RegionTrace } from "./support/regions";
 import { installProbes, proxySession, speech, type Probes, type ProxyControl } from "./support/session";
 
-// FQ-108 S10 (#131), design T10 (rest): golden traces of today's behaviour for interrupt and
-// for a lost connection followed by Start over. Each records the client frame order (O3) and
+// FQ-108 S10 (#131), design T10 (rest): golden traces for interrupt and for a lost connection
+// followed by Start over. S13 (#134) re-recorded the two connection goldens on purpose. Each records the client frame order (O3) and
 // the per-region visible states (O4) and compares them with e2e/golden/<scenario>.json, as in
 // golden-traces.spec.ts (S9), which this file does not edit.
 //
-// - connection-lost-start-over: the plain path. Records D3 and D7 as they are today: after
-//   Start over, hearing goes straight back to "ready" without "starting", because the
-//   microphone was never stopped. Phase 1 (S13) changes this on purpose.
-// - connection-lost-end-dialog: the loss happens with the end dialog open. Records D3 and
-//   D4: after Start over the panel stays "paused" with no pause screen and no dialog, so
-//   there is no way to resume. A third golden by owner decision (2026-11-19), because no
-//   single path shows both D4 and D7.
+// - connection-lost-start-over: the plain path. Since S13 (D3, D7's reset half), Start over
+//   remounts the view: hearing goes off, "starting", then "ready" again, a fresh first start.
+// - connection-lost-end-dialog: the loss happens with the end dialog open. Since S13 (D3, D4),
+//   Start over gives a clean session: not paused, the new greeting plays, End works. A third
+//   golden by owner decision (2026-11-19), because no single path shows both D4 and D7.
 // - Each reply's panel trace includes the gap after tts_end (speaking, listening, speaking,
 //   listening): D10 (candidate) in 02-architecture.md §6.
 //
@@ -115,7 +113,7 @@ test("golden: connection lost, then Start over", async ({ page }) => {
 });
 
 test("golden: connection lost with the end dialog open, then Start over", async ({ page }) => {
-  const { proxy, stop } = await startSession(page);
+  const { proxy, probes, stop } = await startSession(page);
 
   await page.getByRole("button", { name: "End Session", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "End this interview?" })).toBeVisible();
@@ -127,13 +125,9 @@ test("golden: connection lost with the end dialog open, then Start over", async 
   await page.getByRole("button", { name: "Start over" }).click();
   await expect.poll(() => sessionStarts(proxy), { timeout: 10_000 }).toBe(2);
 
-  // The new greeting arrives while the page is still paused (D3): stepped, but never shown as speaking.
-  await expect.poll(() => proxy.releaseThrough("tts_start"), { timeout: 10_000 }).toBe(true);
-  await expect.poll(() => proxy.releaseThrough("tts_end"), { timeout: 10_000 }).toBe(true);
-  proxy.release();
-  await page.waitForTimeout(1_000);
-  // D4: paused, with neither the pause screen nor the end dialog to leave it.
-  await expect(status(page)).toHaveText("Paused");
+  // D3 and D4 since S13: a clean session, so the new greeting plays like the first one.
+  await expect(page.locator(".interviewer-panel")).toHaveAttribute("data-hearing", "ready", { timeout: 20_000 });
+  await stepReply(page, proxy, probes, 2);
   await expect(page.getByRole("dialog", { name: "Session paused" })).toHaveCount(0);
   await expect(page.getByRole("dialog", { name: "End this interview?" })).toBeHidden();
 

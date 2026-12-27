@@ -3,8 +3,10 @@ import { installProbes, proxySession, type Probes, type ProxyControl } from "./s
 
 // FQ-108 S5 (#126), design T5: a connection the server closes shows Connection lost with its
 // reason; Start over opens a new session; End from Connection lost goes to the report.
-// The last block records what Start over carries over from the dead session TODAY. Phase 1
-// (S13, #134) changes it on purpose, and that slice updates the block.
+// The last block records D3, D4 and D7 since phase 1 (S13, #134): Start over remounts the view,
+// so nothing from the dead session carries over (D3, D4, D7's reset half). D7's other half (the
+// microphone is stopped while Connection lost shows) is phase 2, so that test still records today.
+// e2e/start-over-clean.spec.ts covers the clean restart in more detail.
 // As in resume.spec.ts, the autoplay flag lets audio and voice detection start without a click.
 test.use({
   launchOptions: {
@@ -126,7 +128,8 @@ test("frames held on the dead connection never reach the new one after Start ove
   expect(after).toHaveLength(2);
 });
 
-test.describe("today, changed by phase 1 D3/D4/D7", () => {
+test.describe("D3/D4/D7 after phase 1 (S13)", () => {
+  // Today until phase 2 (D7's stop half): the microphone stays live while Connection lost shows.
   test("D7: the microphone stays live while Connection lost shows", async ({ page }) => {
     const { proxy, probes } = await setup(page);
     await openSession(page);
@@ -138,7 +141,7 @@ test.describe("today, changed by phase 1 D3/D4/D7", () => {
     expect(await probes.liveTracks()).toBe(1);
   });
 
-  test("D3: a session paused before the loss is still paused after Start over", async ({ page }) => {
+  test("D3: a session paused before the loss is not paused after Start over", async ({ page }) => {
     const { proxy, probes } = await setup(page);
     await openSession(page);
     await page.getByRole("button", { name: "Pause session" }).click();
@@ -149,12 +152,12 @@ test.describe("today, changed by phase 1 D3/D4/D7", () => {
     await startOver(page).click();
 
     await expect.poll(() => sessionStarts(proxy), { timeout: 10_000 }).toBe(2);
-    await expect(page.getByRole("dialog", { name: "Session paused" })).toBeVisible({ timeout: 10_000 });
-    await expect(status(page)).toHaveText("Paused");
-    expect(await probes.liveTracks()).toBe(0);
+    await expect(page.getByRole("dialog", { name: "Session paused" })).toHaveCount(0);
+    await expect(status(page)).toHaveText("Listening", { timeout: 20_000 });
+    await expect.poll(() => probes.liveTracks(), { timeout: 10_000 }).toBe(1);
   });
 
-  test("D4: with the end dialog open at the loss, Start over leaves a paused session with no way to end or resume", async ({ page }) => {
+  test("D4: with the end dialog open at the loss, End Session works after Start over", async ({ page }) => {
     const { proxy, probes } = await setup(page);
     await openSession(page);
     await endButton(page).click();
@@ -164,16 +167,15 @@ test.describe("today, changed by phase 1 D3/D4/D7", () => {
     await expect(lost(page)).toBeVisible({ timeout: 10_000 });
     await startOver(page).click();
     await expect.poll(() => sessionStarts(proxy), { timeout: 10_000 }).toBe(2);
-    await expect(status(page)).toHaveText("Paused", { timeout: 10_000 });
+    await expect(status(page)).toHaveText("Listening", { timeout: 20_000 });
 
-    // Neither the end dialog nor the pause screen comes back, so there is no Resume button.
+    // A clean session: the old end dialog is gone, nothing is paused, and the mic is live.
     await expect(page.getByRole("dialog", { name: "End this interview?" })).toBeHidden();
     await expect(page.getByRole("dialog", { name: "Session paused" })).toHaveCount(0);
-    // End Session does nothing: no dialog opens and the page stays on the session.
+    await expect.poll(() => probes.liveTracks(), { timeout: 10_000 }).toBe(1);
+    // End Session opens the end dialog again.
     await endButton(page).click();
-    await page.waitForTimeout(800);
-    await expect(page.getByRole("dialog", { name: "End this interview?" })).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "End this interview?" })).toBeVisible();
     await expect(page).toHaveURL(/\/session\?/);
-    expect(await probes.liveTracks()).toBe(0);
   });
 });

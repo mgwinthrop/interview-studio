@@ -143,6 +143,11 @@ onStartOver: (micUsed: boolean) => void;   // replaces calls to reconnect() for 
 
 - Contract: Start over unmounts the whole view, so every piece of page, VAD, socket and
   audio state is dropped by React, not reset by hand.
+  - That includes two things that are not D items, kept dropped by owner decision
+    (2026-12-26, PR #286): unsent typed text, also on the design "Try again", and the
+    `?debug=1` session history from before the loss. `e2e/start-over-clean.spec.ts` pins both.
+  - The view's own timers (thinking watchdog, interrupt settle, STT toast) are cleared on
+    unmount, so none fires into a replaced session. Their timing while mounted is unchanged.
 - The new mount opens a new socket.
 - It starts the microphone on mount when `restart.startMic` is true, as a "start" attempt
   (D3 wording), in addition to today's gesture-flag path.
@@ -187,8 +192,25 @@ export class SessionHistory {
 | P2 | `e2e/start-over-clean.spec.ts` | After Connection lost while paused, thinking, or with the end dialog open, Start over gives a clean session: not paused, not thinking, End works, mic goes "Getting ready…" then ready, live tracks 1 | D3, D4, D7 (reset) |
 | P3 | `e2e/debug-history.spec.ts` | `?debug=1` shows the history and copy; without it, nothing; the history text contains no transcript words from the session | Gate 1 criterion 4 |
 
-T5's and T8's golden entries for D3/D4/D7 are updated **in the same slice as the change**,
-flagged for human read (§7).
+Every test and golden entry that records a D item is updated **in the same slice as the
+change**, flagged for human read (§7). §3.4 lists where each one is recorded.
+
+### 3.4 Where each D item is recorded
+
+A slice that changes a D item lists every file in its row under "changed tests". Before
+writing a slice or a handoff, refresh this table with `git grep -n "D<n>" -- apps/frontend/e2e`.
+Goldens are JSON with no comments: the spec that compares a golden names its D items in its
+header comment (for the connection goldens, `e2e/golden-traces-connection.spec.ts`), and a
+golden records every D item its spec names for it, plus D10, which 02-architecture.md §6
+records for every golden.
+
+| D item | Recorded in | Changed by |
+|---|---|---|
+| D3 | `e2e/connection.spec.ts` (D3 test); `e2e/golden-traces-connection.spec.ts` with `e2e/golden/connection-lost-start-over.json` and `e2e/golden/connection-lost-end-dialog.json`; `e2e/start-over-clean.spec.ts` | S13 (#134) |
+| D4 | `e2e/connection.spec.ts` (D4 test); `e2e/golden-traces-connection.spec.ts` (end-dialog test) with `e2e/golden/connection-lost-end-dialog.json`; `e2e/start-over-clean.spec.ts` | S13 (#134) |
+| D7, reset half | `e2e/connection.spec.ts` (the D3 and D4 tests assert `liveTracks` 1 after Start over); `e2e/golden-traces-connection.spec.ts` with `e2e/golden/connection-lost-start-over.json` (`hearing`); `e2e/start-over-clean.spec.ts` (`liveTracks` 1 after Start over) | S13 (#134) |
+| D7, stop half | `e2e/connection.spec.ts`, "D7: the microphone stays live while Connection lost shows" (today's behavior) | phase 2 |
+| D10 (candidate) | `panelStatus` in every golden under `e2e/golden/`: the S9 goldens by 02-architecture.md §6 (`e2e/golden-traces.spec.ts` names no D items), and the connection goldens by `e2e/golden-traces-connection.spec.ts` too (its header names D10) | the slice that removes the gap |
 
 ## 4. Phases 2-5: core types (contract level)
 

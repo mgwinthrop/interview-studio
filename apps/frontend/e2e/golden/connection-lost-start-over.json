@@ -15,6 +15,7 @@
       "listening",
       "none",
       "connecting",
+      "starting",
       "listening",
       "speaking",
       "listening",
@@ -27,6 +28,8 @@
       "starting",
       "ready",
       "none",
+      "off",
+      "starting",
       "ready"
     ],
     "paused": [
