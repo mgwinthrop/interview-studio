@@ -59,6 +59,42 @@ Rules that override your judgment:
   slower path.** A misrouted `ready-to-spec` costs one human read. A misrouted
   `ready-to-implement` costs an agent building the wrong thing at volume.
 
+## Tests that record the behavior being changed
+
+Some items change, on purpose, behavior that existing tests record. Examples are a spec's
+owner-approved behavior differences (FQ-108's D items, D3 to D10), a golden trace, or a test
+block named for "today's" behavior. For these items, **never copy `files_expected` from the
+slice or spec text alone.** Specs go stale: a later owner decision can add a recording that
+the slice never names. This happened on FQ-108 S13 (#134, PR #286). The slice named one
+connection golden, but a second golden, added by an owner decision afterwards, recorded D4.
+The run broke it, and the verifier flagged the miss.
+
+Before writing `files_expected` for such an item, on the default branch as it is now:
+
+1. List the behavior items the change makes, by id (`D3`, `D4`) or by name.
+2. Search every test directory for each one, as a whole word:
+   `git grep -n -w -e D3 -e D4 -- apps/*/e2e apps/*/tests apps/*/src`.
+   - Golden files (`e2e/golden/*.json`) carry no comments. The spec that compares a golden
+     names its items in its header comment, so a hit in that header means the golden records
+     the item too.
+   - Also read the spec's own recording map, if it has one (FQ-108: `03-design.md` §3.4), and
+     any architecture note that applies an item to every golden (FQ-108 D10).
+3. Put every file found into `files_expected`: the test, the spec that compares a golden, and
+   the golden itself. When the search and the spec's map disagree, the search wins. Name the
+   difference in `notes` and list it in the run record as a **spec gap**.
+4. If any existing test file is in the list, set `existing_tests_modified: true` and list the
+   files in `notes`. Under the charter's `TESTS_ARE_LOAD_BEARING`, the item is then
+   interactive only (draft PR, human read). It is never `ready-to-implement` for an
+   unattended run.
+5. **Re-triage repeats the search.** Moving an item from `wait-to-implement` to
+   `ready-to-implement` is a re-triage. Tests and goldens merged while the item waited can
+   record its behavior, so search again and rewrite `files_expected` in the handoff. Never
+   carry the old list over. The S13 miss was carried over in exactly this way.
+
+If an item's change is visible behavior but the search finds nothing, write that in `notes`
+("no existing recording found by `git grep -w <ids>`"). The next stage can then tell a
+checked empty result from a skipped search.
+
 ## Writing a queue entry
 
 Rebuild the affected portion of `QUEUE.md` on the `factory-log` branch in this exact
@@ -72,6 +108,7 @@ audit snapshot, not the handoff to implementation.
 - last_triaged: 2026-08-16
 - repro: confirmed | not-attempted (<reason>) | failed (<what happened>)
 - files_expected: src/foo.ts, src/foo.test.ts
+- existing_tests_modified: false | true (<files>, see "Tests that record the behavior being changed")
 - load_bearing: false
 - gate_level: full
 - done_when: <a condition a machine or a reader can check, not "the bug is fixed">
@@ -101,7 +138,8 @@ succeeded when only the Markdown snapshot changed.
 
 Create or update one compact issue comment marked `<!-- factory-handoff:v1 -->`. For a
 ready item, include disposition, `done_when`, `files_expected`, `load_bearing`, `gate_level`,
-confidence, and UTC `triaged_at` exactly as the contract specifies. For `needs-info`, include
+confidence, and UTC `triaged_at` exactly as the contract specifies. When the item changes
+recorded behavior, also include `existing_tests_modified` with the files the search found. For `needs-info`, include
 the specific question. Update an existing handoff comment rather than adding a conflicting
 second copy.
 
@@ -117,6 +155,8 @@ procedure in `docs/factory/LOG.md`. Include:
 - issues skipped because of the 20-item cap, with the number
 - anything the charter did not cover, listed explicitly as **charter gaps**, because those
   are the highest-value thing for a human to read
+- **spec gaps**: recordings the search found that a spec's slice or recording map does not
+  name, with the spec file to correct
 
 Commit the queue snapshot and run record together and push them to `factory-log`. Do not
 open a pull request for them. A later implementation routine reads the live labels and
