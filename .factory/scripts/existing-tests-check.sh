@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Existing-test check for agent pull requests (CONTRACT.md rule 3).
+# Existing-test check for pull requests (CONTRACT.md rule 3). CI runs it on every pull request.
 #
 # Lists the test files that existed at the merge base and that the branch changes, deletes,
 # renames or changes the type of. New test files are fine. If any are listed and APPROVED is
@@ -52,7 +52,7 @@ if [ "${#hits[@]}" -eq 0 ]; then
   exit 0
 fi
 
-echo "Existing test files changed on an agent branch:"
+echo "Existing test files changed in this branch:"
 printf '  %s\n' "${hits[@]}"
 if [ "${APPROVED:-}" = "true" ]; then
   echo "Label owner-approved:existing-tests is present: passing."
