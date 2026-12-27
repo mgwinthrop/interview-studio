@@ -65,8 +65,8 @@ existing_tests_modified: false | true (<existing test files>)
 ```
 
 `existing_tests_modified` says whether the item changes behavior that an existing test or
-golden records, so doing it means changing that test. Triage sets it (see the
-`factory-triage` skill).
+golden records, so doing it means changing that test. Triage and spec set it (see the
+`factory-triage` and `factory-spec` skills).
 
 - An item with `existing_tests_modified: true` is **interactive only**, under rule 3.
 - An unattended run must not claim it. It skips the item without claiming or relabeling it.

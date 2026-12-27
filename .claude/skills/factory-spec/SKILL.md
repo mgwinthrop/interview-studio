@@ -57,6 +57,11 @@ is where that is cheap to say.
 - Type signatures and function contracts, **no implementations**
 - The call stack for the main flow
 - The test list: what will be tested and what each test proves
+- **Existing tests that record behavior this spec changes.** Find them as steps 1 to 3 of
+  "Tests that record the behavior being changed" in the `factory-triage` skill describe:
+  search, golden headers and spec notes, then take the union. List each one with the
+  behavior it records. If the spec changes such behavior on purpose (for example FQ-108's D
+  items), give the list a heading the slices can point to.
 - **The three decisions you are least confident about**
 
 That last section is the highest-value part of this gate. It is where a reviewer can
@@ -72,10 +77,17 @@ testable, and small enough to review in one sitting.
 - **Slice 0 is a tracer bullet**: end to end, mostly mocked, proving the shape works.
 - Each later slice replaces one mock with real behavior.
 - Each slice gets its own queue entry with its own `done_when`.
+- Each slice states `existing_tests_modified`: `false`, or `true` with the existing test
+  files it changes, taken from gate 3's list. A slice that changes recorded behavior lists
+  those tests and goldens in its files.
 
 Once approved, create or update one GitHub issue per slice and apply
 `factory:ready-to-implement`. Create or update its `factory-handoff:v1` comment with the
-approved `done_when`, expected files, gate level, and confidence. Also write each slice into
+approved `done_when`, expected files, gate level, confidence and `existing_tests_modified`.
+A slice with `existing_tests_modified: true` can keep `factory:ready-to-implement`. The
+contract makes it interactive only, so unattended runs skip it. Before handing off a slice
+that waited on other slices, run the search again. Tests merged since gate 3 can record its
+behavior, and its files and `existing_tests_modified` must reflect them. Also write each slice into
 the `QUEUE.md` snapshot on the `factory-log` branch. The issue label and comment are the handoff back to the unattended
 part of the factory.
 
