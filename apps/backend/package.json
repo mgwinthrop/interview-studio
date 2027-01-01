@@ -27,7 +27,7 @@
     "@types/node": "^22.20.8",
     "@types/ws": "^8.18.2",
     "eslint": "^10.17.0",
-    "prisma": "6.19.3",
+    "prisma": "8.0.1",
     "tsx": "^4.23.16",
     "typescript": "^5.7.3",
     "typescript-eslint": "^8.77.0",
