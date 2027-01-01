@@ -26,6 +26,30 @@ evidence. "It seemed fine" is not.>
 
 ---
 
+### <date you accept this> - Approved load-bearing work, and pull requests with reservations
+
+**Change:** Two rules contradicted the contract or themselves.
+
+1. Before: the verifier rejected every change to a load-bearing path, while the contract
+   allowed approved ones. After: it accepts them only in an interactive run, with deep gates
+   GREEN, when a `load_bearing_approval` line in the handoff names every such path.
+   Unattended runs still never touch one.
+2. Before: `factory-implement` opened a pull request only on `accepted`, but also described
+   drafts for `accepted-with-reservations`. After: reservations always mean a draft that
+   lists them, once anything in `must_fix` is fixed and verified again.
+
+**Evidence:** Handoffs for #121 and #132 already carried a `load_bearing_approval` line that
+no rule defined. 30 of the 50 implementation records up to 2026-12-27 ended in
+`accepted-with-reservations`, and their pull requests were opened and merged anyway.
+
+**Risk accepted:** Agents use the owner's GitHub account, so an agent could write its own
+approval line. The draft, the human read and the owner's merge remain the real boundary.
+
+**Revisit if:** A change merges with an approval line the owner did not give, or agents get
+their own identity (#239). The approval should then have to come from the owner's account.
+
+---
+
 ### 2026-12-10 - Run records and snapshots move to a factory-log branch (#247)
 
 **Change:** Before: every run wrote a record under `docs/factory/runs/` on the default branch,

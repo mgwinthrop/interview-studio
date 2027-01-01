@@ -52,7 +52,9 @@ Assign exactly one disposition per item.
 
 Rules that override your judgment:
 
-- Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`.
+- Touches any `LOAD_BEARING` glob → never `ready-to-implement`. Minimum `ready-to-spec`. The
+  one exception is a slice whose handoff already has a `load_bearing_approval` line naming
+  every such path. Keep that line as it is; triage never writes or extends one.
 - Estimated diff over the charter's line limit → `ready-to-spec`.
 - Matches `NEVER_AUTOMATE` → `needs-info` with the decision named for a human.
 - Changes behavior that an existing test records → `existing_tests_modified: true` in the

@@ -84,6 +84,8 @@ testable, and small enough to review in one sitting.
 Once approved, create or update one GitHub issue per slice and apply
 `factory:ready-to-implement`. Create or update its `factory-handoff:v1` comment with the
 approved `done_when`, expected files, gate level, confidence and `existing_tests_modified`.
+For a slice that touches a load-bearing path, also set `load_bearing: true`, `gate_level: deep`
+and a `load_bearing_approval` line naming the paths the owner approved at this gate.
 A slice with `existing_tests_modified: true` can keep `factory:ready-to-implement`. The
 contract makes it interactive only, so unattended runs skip it. Before handing off a slice
 that waited on other slices, run the search again. Tests merged since gate 3 can record its

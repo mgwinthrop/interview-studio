@@ -152,7 +152,7 @@ hook a plain substring check.
 Stop and hand back to a human when any of these is true:
 
 - gates went red twice on the same item
-- the work turns out to touch a `LOAD_BEARING` path
+- the work turns out to touch a `LOAD_BEARING` path the owner has not approved for this run
 - the diff would exceed the charter's line limit
 - the item is still ambiguous after one clarification attempt
 - the review queue is already at the charter's limit
