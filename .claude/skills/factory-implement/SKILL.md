@@ -32,9 +32,14 @@ Batching items is how a single wrong assumption becomes a wide diff nobody can r
    `factory:in-progress`. Re-read the issue after the write. If either step failed, stop.
 5. Re-read `done_when`. This is your stopping condition. You are done when it is true and
    gates are green, not when the code looks finished.
-6. Check the item against `LOAD_BEARING` yourself. Triage can be wrong. If the work turns
-   out to touch a load-bearing path, **stop**, move the item to `ready-to-spec`, and record
-   why. Do not proceed carefully; proceed not at all.
+6. Check the item against `LOAD_BEARING` yourself. Triage can be wrong.
+   - **Unattended run:** never work on a load-bearing path, approved or not. If the handoff
+     says `load_bearing: true`, skip the item without claiming it or changing its labels.
+   - **Interactive run:** work only on the load-bearing paths named in the handoff's
+     `load_bearing_approval` line. If the owner approves a path during the session, add it to
+     that line before you edit the file.
+   - **Any other load-bearing path:** **stop**, move the item to `ready-to-spec`, and record
+     why. Do not proceed carefully; proceed not at all.
 
 If the review queue is already at the charter limit, do not claim an item. Stop and record
 the back-pressure condition.
@@ -123,8 +128,9 @@ against the base. It applies the review checklist in `CLAUDE.md`.
 ## Independent verification
 
 When gates are green and self-review is done, delegate verification to the `factory-verifier` subagent using the
-Agent tool. Give it the queue item, branch name, and verified base SHA, **not your account
-of what you did.** The verifier reads the diff cold and reaches its own verdict.
+Agent tool. Give it the queue item, branch name, verified base SHA, and whether the run is
+interactive or unattended, **not your account of what you did.** The verifier reads the
+diff cold and reaches its own verdict.
 
 You may not skip this step because you are confident. Confidence is what it is checking.
 
@@ -132,12 +138,23 @@ If the verifier returns `verdict: rejected`, fix what it names and re-run gates 
 commit the corrected diff before verification. After two rejections on the same item, stop and hand it to a human. Do not
 argue with the verifier in a third pass; two failed attempts means the item was misclassified.
 
+If the verifier returns `verdict: accepted-with-reservations` and lists anything under
+`must_fix`, fix it, re-run gates, commit, and verify again. This does not count as a
+rejection. If the second pass still lists something to fix, stop and hand it to a human.
+Carry the remaining reservations into the PR body; do not argue them away.
+
 The verifier uses `./.factory/scripts/prove-test.sh` from a clean committed branch for the
 negative test. Do not substitute `git stash`.
 
 ## Pull request
 
-Open a PR only after gates are green and the verifier returns `verdict: accepted`.
+Open a PR only after gates are green and the verifier's latest verdict is one of these:
+
+- `accepted`: open the PR, as a draft if any condition below the template applies.
+- `accepted-with-reservations` with `must_fix: none`: always open a **draft** and list every
+  reservation in the PR body.
+
+Never open a PR on `rejected`.
 
 PR body template. Fill every field. Empty fields are how unreviewed work gets merged.
 
@@ -160,8 +177,9 @@ Skipped gates: <list, or "none">
 `/code-review`: <"no findings", or each finding with "fixed" or a one-line reason it was left>
 
 ## Verification
-Verifier verdict: accepted
+Verifier verdict: <accepted | accepted-with-reservations>
 <the verifier's one-line reasoning>
+Reservations: <each one, or "none">
 
 ## Human read required
 <yes + reason, or no>
@@ -190,7 +208,7 @@ GraphQL is refused). Do not add the record to the PR itself.
 If the run stops after claiming the issue, move it to the correct live state before ending:
 
 - ambiguity or missing human decision -> `factory:needs-info`
-- load-bearing or scope decision -> `factory:ready-to-spec`
+- unapproved load-bearing path or scope decision -> `factory:ready-to-spec`
 - transient infrastructure failure with no code PR -> `factory:ready-to-implement`. Leave
   the handoff as it is, so an item with `existing_tests_modified: true` stays off unattended
   runs.
